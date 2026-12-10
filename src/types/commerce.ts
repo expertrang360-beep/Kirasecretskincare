@@ -268,22 +268,3 @@ export interface AdminOverviewMetrics {
   warnings: string[];
 }
 
-export type SupportedCurrency = 'NGN' | 'USD' | 'GBP';
-
-export interface CurrencyMeta {
-  code: SupportedCurrency;
-  symbol: string;
-  name: string;
-  label: string;
-  flag: string;
-  rateFromNgn: number;
-}
-
-export interface CurrencyRatesPayload {
-  base: 'NGN';
-  rates: Record<SupportedCurrency, number>;
-  lastUpdated: string;
-  source: 'live' | 'fallback';
-}
-
-

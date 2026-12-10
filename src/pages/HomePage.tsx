@@ -5,7 +5,7 @@ import { SmartImage } from '../components/SmartImage';
 import { useStore } from '../context/StoreContext';
 import { apiRequest } from '../lib/apiClient';
 import { formatDateShort } from '../lib/format';
-import { applyPageSeo, buildOrganizationJsonLd, buildWebSiteJsonLd } from '../lib/seo';
+import { applyPageSeo, buildOrganizationJsonLd } from '../lib/seo';
 import type { Product, ProductReview } from '../types/commerce';
 
 export function HomePage() {
@@ -23,7 +23,7 @@ export function HomePage() {
         'Explore Kira Secret Skincare. Refined botanical serums, ceramide barrier creams, and gentle cleansers crafted for radiant, resilient skin.',
       canonicalPath: '/',
       image: '/src/assets/images/hero_kira_editorial_1796899658661.jpg',
-      jsonLd: [buildOrganizationJsonLd(siteUrl), buildWebSiteJsonLd(siteUrl)],
+      jsonLd: buildOrganizationJsonLd(siteUrl),
     });
   }, []);
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { formatMoney } from '../lib/format';
 import { SmartImage } from './SmartImage';
 
 export function CartDrawer() {
@@ -13,8 +14,6 @@ export function CartDrawer() {
     removeCoupon,
     navigate,
     showToast,
-    currency,
-    formatPrice,
   } = useStore();
 
   const [couponInput, setCouponInput] = useState('');
@@ -159,7 +158,7 @@ export function CartDrawer() {
                       </div>
 
                       <span className="text-sm font-semibold text-[#1C1917] dark:text-[#F3EFE9] tabular-nums">
-                        {formatPrice(item.line_total)}
+                        {formatMoney(item.line_total, cart.currency.symbol, cart.currency.code)}
                       </span>
                     </div>
                   </div>
@@ -197,7 +196,8 @@ export function CartDrawer() {
                     className="flex items-center justify-between text-xs text-[#7C5C3E] dark:text-[#C8A47E]"
                   >
                     <span>
-                      Coupon {c.code} (-{formatPrice(c.discount_amount)})
+                      Coupon {c.code} (-
+                      {formatMoney(c.discount_amount, cart.currency.symbol, cart.currency.code)})
                     </span>
                     <button
                       type="button"
@@ -215,28 +215,23 @@ export function CartDrawer() {
               <div className="flex justify-between text-[#57534E] dark:text-[#B5ABA0]">
                 <span>Subtotal</span>
                 <span className="tabular-nums">
-                  {formatPrice(cart.totals.subtotal)}
+                  {formatMoney(cart.totals.subtotal, cart.currency.symbol, cart.currency.code)}
                 </span>
               </div>
               {Number(cart.totals.discount_total) > 0 && (
                 <div className="flex justify-between text-[#7C5C3E] dark:text-[#C8A47E]">
                   <span>Discount</span>
                   <span className="tabular-nums">
-                    -{formatPrice(cart.totals.discount_total)}
+                    -{formatMoney(cart.totals.discount_total, cart.currency.symbol, cart.currency.code)}
                   </span>
                 </div>
               )}
               <div className="flex justify-between font-semibold text-[#1C1917] dark:text-[#F3EFE9] pt-2 border-t border-[#E6DFD5] dark:border-[#302923]">
                 <span>Estimated Total</span>
                 <span className="tabular-nums">
-                  {formatPrice(cart.totals.total)}
+                  {formatMoney(cart.totals.total, cart.currency.symbol, cart.currency.code)}
                 </span>
               </div>
-              {currency !== 'NGN' && (
-                <div className="text-[11px] text-[#7C5C3E] dark:text-[#C8A47E] bg-[#F5EFE6] dark:bg-[#2A241F] px-2.5 py-1.5 rounded text-center">
-                  Estimated in {currency}. Billed in store currency ({formatPrice(cart.totals.total, 'NGN')}).
-                </div>
-              )}
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">

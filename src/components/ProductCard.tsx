@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Heart, Scale, ShoppingBag } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { formatMoney } from '../lib/format';
 import type { Product } from '../types/commerce';
 import { SmartImage } from './SmartImage';
 
@@ -9,16 +10,8 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const {
-    navigate,
-    addToCart,
-    wishlistIds,
-    toggleWishlist,
-    compareIds,
-    toggleCompare,
-    showToast,
-    formatPrice,
-  } = useStore();
+  const { navigate, addToCart, wishlistIds, toggleWishlist, compareIds, toggleCompare, showToast } =
+    useStore();
   const [adding, setAdding] = useState(false);
 
   const isWishlisted = wishlistIds.includes(product.id);
@@ -131,11 +124,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-t border-[#E6DFD5] dark:border-[#302923]">
           <div className="flex items-baseline gap-1.5 sm:gap-2 tabular-nums min-w-0">
             <span className="text-sm sm:text-[15px] font-semibold text-[#1C1917] dark:text-[#F3EFE9] truncate">
-              {formatPrice(product.price)}
+              {formatMoney(product.price)}
             </span>
             {product.on_sale && product.regular_price && (
               <span className="text-[11px] sm:text-xs text-[#57534E] dark:text-[#B5ABA0] line-through truncate">
-                {formatPrice(product.regular_price)}
+                {formatMoney(product.regular_price)}
               </span>
             )}
           </div>

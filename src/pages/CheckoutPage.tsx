@@ -16,8 +16,6 @@ export function CheckoutPage({ verifyMode = false }: { verifyMode?: boolean }) {
     refreshCart,
     navigate,
     showToast,
-    currency,
-    formatPrice,
   } = useStore();
 
   const [gateways, setGateways] = useState<PaymentGatewayInfo[]>([]);
@@ -612,7 +610,7 @@ export function CheckoutPage({ verifyMode = false }: { verifyMode?: boolean }) {
                     )}
                   </div>
                   <span className="tabular-nums font-medium text-[#1C1917] dark:text-[#F3EFE9]">
-                    {formatPrice(item.line_total)}
+                    {formatMoney(item.line_total, cart.currency.symbol, cart.currency.code)}
                   </span>
                 </li>
               ))}
@@ -661,7 +659,7 @@ export function CheckoutPage({ verifyMode = false }: { verifyMode?: boolean }) {
                       <span>{rate.name}</span>
                     </span>
                     <span className="tabular-nums font-medium">
-                      {formatPrice(rate.price)}
+                      {formatMoney(rate.price, cart.currency.symbol, cart.currency.code)}
                     </span>
                   </label>
                 ))}
@@ -672,40 +670,29 @@ export function CheckoutPage({ verifyMode = false }: { verifyMode?: boolean }) {
               <div className="flex justify-between text-[#57534E] dark:text-[#B5ABA0]">
                 <span>Subtotal</span>
                 <span className="tabular-nums">
-                  {formatPrice(cart.totals.subtotal)}
+                  {formatMoney(cart.totals.subtotal, cart.currency.symbol, cart.currency.code)}
                 </span>
               </div>
               {Number(cart.totals.discount_total) > 0 && (
                 <div className="flex justify-between text-[#7C5C3E] dark:text-[#C8A47E]">
                   <span>Discount</span>
                   <span className="tabular-nums">
-                    -{formatPrice(cart.totals.discount_total)}
+                    -{formatMoney(cart.totals.discount_total, cart.currency.symbol, cart.currency.code)}
                   </span>
                 </div>
               )}
               <div className="flex justify-between text-[#57534E] dark:text-[#B5ABA0]">
                 <span>Shipping</span>
                 <span className="tabular-nums">
-                  {formatPrice(cart.totals.shipping_total)}
+                  {formatMoney(cart.totals.shipping_total, cart.currency.symbol, cart.currency.code)}
                 </span>
               </div>
               <div className="flex justify-between font-semibold text-base text-[#1C1917] dark:text-[#F3EFE9] pt-3 border-t border-[#E6DFD5] dark:border-[#302923]">
                 <span>Total</span>
                 <span className="tabular-nums">
-                  {formatPrice(cart.totals.total)}
+                  {formatMoney(cart.totals.total, cart.currency.symbol, cart.currency.code)}
                 </span>
               </div>
-              {currency !== 'NGN' && (
-                <div className="p-3 bg-[#F5EFE6] dark:bg-[#2A241F] rounded-lg text-xs space-y-1 text-[#7C5C3E] dark:text-[#C8A47E]">
-                  <div className="flex justify-between font-medium">
-                    <span>Store Settlement</span>
-                    <span>{formatPrice(cart.totals.total, 'NGN')}</span>
-                  </div>
-                  <p className="text-[11px] opacity-90 leading-relaxed">
-                    Estimated in {currency}. Your payment gateway processes this transaction in Nigerian Naira ({formatPrice(cart.totals.total, 'NGN')}) at live bank rates.
-                  </p>
-                </div>
-              )}
             </div>
 
             <button

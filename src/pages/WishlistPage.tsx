@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { ProductCard } from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
 import { apiRequest } from '../lib/apiClient';
+import { formatMoney } from '../lib/format';
 import { applyPageSeo } from '../lib/seo';
 import type { Product } from '../types/commerce';
 
 export function WishlistPage() {
-  const { wishlistIds, compareIds, toggleCompare, addToCart, navigate, showToast, formatPrice } = useStore();
+  const { wishlistIds, compareIds, toggleCompare, addToCart, navigate, showToast } = useStore();
   const [resolvedProducts, setResolvedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -127,7 +128,7 @@ export function WishlistPage() {
                   <td className="py-3.5 px-5 text-[#57534E] dark:text-[#B5ABA0]">Price</td>
                   {comparedProducts.map((p) => (
                     <td key={p.id} className="py-3.5 px-5 tabular-nums font-semibold text-[#1C1917] dark:text-[#F3EFE9]">
-                      {formatPrice(p.price)}
+                      {formatMoney(p.price)}
                     </td>
                   ))}
                 </tr>

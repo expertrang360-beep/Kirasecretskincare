@@ -4,7 +4,7 @@ import { ProductCard } from '../components/ProductCard';
 import { SmartImage } from '../components/SmartImage';
 import { useStore } from '../context/StoreContext';
 import { apiRequest } from '../lib/apiClient';
-import { formatDateShort } from '../lib/format';
+import { formatDateShort, formatMoney } from '../lib/format';
 import { applyPageSeo, buildProductJsonLd } from '../lib/seo';
 import type { Product, ProductReview } from '../types/commerce';
 
@@ -18,8 +18,6 @@ export function ProductDetailPage({ slug }: { slug: string }) {
     compareIds,
     toggleCompare,
     showToast,
-    formatPrice,
-    currency,
   } = useStore();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -327,16 +325,11 @@ export function ProductDetailPage({ slug }: { slug: string }) {
               <div className="mt-3 flex items-center justify-between gap-4">
                 <div className="flex items-baseline gap-3 tabular-nums">
                   <span className="text-2xl font-semibold text-[#1C1917] dark:text-[#F3EFE9]">
-                    {formatPrice(displayPrice)}
+                    {formatMoney(displayPrice)}
                   </span>
                   {displayOnSale && displayRegular && (
                     <span className="text-sm text-[#57534E] dark:text-[#B5ABA0] line-through">
-                      {formatPrice(displayRegular)}
-                    </span>
-                  )}
-                  {currency !== 'NGN' && (
-                    <span className="text-xs text-[#7C5C3E] dark:text-[#C8A47E] bg-[#F5EFE6] dark:bg-[#2A241F] px-2 py-0.5 rounded">
-                      ~ {currency}
+                      {formatMoney(displayRegular)}
                     </span>
                   )}
                 </div>
@@ -691,7 +684,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         <div className="min-w-0">
           <p className="text-xs font-medium text-[#1C1917] dark:text-[#F3EFE9] truncate">{product.name}</p>
           <p className="text-sm font-semibold text-[#1C1917] dark:text-[#F3EFE9] tabular-nums">
-            {formatPrice(displayPrice)}
+            {formatMoney(displayPrice)}
           </p>
         </div>
         <button

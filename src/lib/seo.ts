@@ -64,81 +64,31 @@ export function applyPageSeo(config: SeoConfig): void {
     const script = document.createElement('script');
     script.id = 'kira-structured-data';
     script.type = 'application/ld+json';
-    // If array, wrap in @graph
-    const payload = Array.isArray(config.jsonLd)
-      ? { '@context': 'https://schema.org', '@graph': config.jsonLd }
-      : config.jsonLd;
-    script.textContent = JSON.stringify(payload);
+    script.textContent = JSON.stringify(config.jsonLd);
     document.head.appendChild(script);
   }
 }
 
-export function buildWebSiteJsonLd(siteUrl: string): Record<string, unknown> {
-  const cleanUrl = siteUrl.replace(/\/+$/, '');
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Kira Secret Skincare',
-    alternateName: ['Kira Secret', 'Kira Skincare'],
-    url: cleanUrl,
-    description: 'Botanical & clinical skincare formulations crafted for radiant, resilient skin.',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${cleanUrl}/search?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
-  };
-}
-
 export function buildOrganizationJsonLd(siteUrl: string): Record<string, unknown> {
-  const cleanUrl = siteUrl.replace(/\/+$/, '');
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Kira Secret Skincare',
-    url: cleanUrl,
-    logo: `${cleanUrl}/icon.svg`,
-    description: 'Luxury botanical and science-backed skincare formulas formulated for radiant complexion and barrier repair.',
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'customer service',
-      email: 'support@kirasecretskincare1.com',
-      availableLanguage: ['English'],
-    },
-    sameAs: ['https://instagram.com/kirasecretskincare', 'https://kirasecretskincare1.com'],
-  };
-}
-
-export function buildBreadcrumbJsonLd(
-  items: Array<{ name: string; path: string }>,
-  siteUrl: string
-): Record<string, unknown> {
-  const cleanUrl = siteUrl.replace(/\/+$/, '');
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: `${cleanUrl}${item.path.startsWith('/') ? item.path : `/${item.path}`}`,
-    })),
+    url: siteUrl,
+    sameAs: [],
   };
 }
 
 export function buildProductJsonLd(product: Product, siteUrl: string): Array<Record<string, unknown>> {
-  const cleanUrl = siteUrl.replace(/\/+$/, '');
-  const url = `${cleanUrl}/product/${product.slug}`;
+  const url = `${siteUrl.replace(/\/+$/, '')}/product/${product.slug}`;
   return [
     {
+      '@context': 'https://schema.org',
       '@type': 'Product',
       name: product.name,
-      sku: product.sku || `KIRA-${product.id}`,
+      sku: product.sku,
       image: product.images.map((i) => i.src),
-      description: product.short_description || product.name,
+      description: product.short_description,
       brand: {
         '@type': 'Brand',
         name: 'Kira Secret Skincare',
@@ -148,8 +98,6 @@ export function buildProductJsonLd(product: Product, siteUrl: string): Array<Rec
         url,
         priceCurrency: 'NGN',
         price: product.price,
-        priceValidUntil: '2027-12-31',
-        itemCondition: 'https://schema.org/NewCondition',
         availability:
           product.stock_status === 'instock'
             ? 'https://schema.org/InStock'
@@ -166,10 +114,11 @@ export function buildProductJsonLd(product: Product, siteUrl: string): Array<Rec
         : {}),
     },
     {
+      '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: cleanUrl },
-        { '@type': 'ListItem', position: 2, name: 'Shop', item: `${cleanUrl}/shop` },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+        { '@type': 'ListItem', position: 2, name: 'Shop', item: `${siteUrl}/shop` },
         { '@type': 'ListItem', position: 3, name: product.name, item: url },
       ],
     },

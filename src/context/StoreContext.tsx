@@ -1,20 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiRequest, setInMemoryCartToken, setInMemorySessionToken } from '../lib/apiClient';
-import { convertAndFormatMoney, SUPPORTED_CURRENCIES } from '../lib/format';
 import type {
   CartState,
-  CurrencyMeta,
-  CurrencyRatesPayload,
   CustomerAddress,
   CustomerProfile,
   IntegrationHealthStatus,
   ProductCategory,
-  SupportedCurrency,
 } from '../types/commerce';
 
 const GUEST_WISHLIST_KEY = 'kira_guest_wishlist_ids';
 const THEME_STORAGE_KEY = 'kira_theme';
-const CURRENCY_STORAGE_KEY = 'kira_currency';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -51,14 +46,6 @@ interface StoreContextValue {
   showToast: (msg: string) => void;
   theme: ThemeMode;
   toggleTheme: () => void;
-  currency: SupportedCurrency;
-  setCurrency: (c: SupportedCurrency) => void;
-  rates: Record<SupportedCurrency, number>;
-  currencies: Record<SupportedCurrency, CurrencyMeta>;
-  formatPrice: (
-    amountInNgn: string | number | undefined | null,
-    overrideCurrency?: SupportedCurrency
-  ) => string;
   navigate: (to: string) => void;
   currentPath: string;
   refreshCart: () => Promise<void>;
@@ -107,16 +94,6 @@ function readInitialTheme(): ThemeMode {
   return 'light';
 }
 
-function readInitialCurrency(): SupportedCurrency {
-  try {
-    const saved = localStorage.getItem(CURRENCY_STORAGE_KEY);
-    if (saved === 'NGN' || saved === 'USD' || saved === 'GBP') return saved;
-  } catch {
-    // ignore storage errors
-  }
-  return 'NGN';
-}
-
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [currentPath, setCurrentPath] = useState<string>(
     () => window.location.pathname + window.location.search
@@ -135,12 +112,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [health, setHealth] = useState<IntegrationHealthStatus | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => readInitialTheme());
-  const [currency, setCurrencyState] = useState<SupportedCurrency>(() => readInitialCurrency());
-  const [rates, setRates] = useState<Record<SupportedCurrency, number>>({
-    NGN: 1,
-    USD: 0.000723,
-    GBP: 0.000568,
-  });
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -155,28 +126,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const setCurrency = useCallback((nextCurrency: SupportedCurrency) => {
-    setCurrencyState(nextCurrency);
-    try {
-      localStorage.setItem(CURRENCY_STORAGE_KEY, nextCurrency);
-    } catch {
-      // ignore storage quota errors
-    }
-  }, []);
-
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 3500);
   }, []);
-
-  const formatPrice = useCallback(
-    (amountInNgn: string | number | undefined | null, overrideCurrency?: SupportedCurrency) => {
-      return convertAndFormatMoney(amountInNgn, overrideCurrency || currency, rates);
-    },
-    [currency, rates]
-  );
 
   const navigate = useCallback((to: string) => {
     if (to === window.location.pathname + window.location.search) return;
@@ -249,17 +204,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       .finally(() => setCategoriesLoading(false));
     apiRequest<IntegrationHealthStatus>('/api/health')
       .then((res) => setHealth(res))
-      .catch(() => null);
-    apiRequest<CurrencyRatesPayload>('/api/currency/rates')
-      .then((res) => {
-        if (res && res.rates) {
-          setRates({
-            NGN: 1,
-            USD: Number(res.rates.USD) || 0.000723,
-            GBP: Number(res.rates.GBP) || 0.000568,
-          });
-        }
-      })
       .catch(() => null);
   }, [refreshCart, refreshSession]);
 
@@ -429,11 +373,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         showToast,
         theme,
         toggleTheme,
-        currency,
-        setCurrency,
-        rates,
-        currencies: SUPPORTED_CURRENCIES,
-        formatPrice,
         navigate,
         currentPath,
         refreshCart,

@@ -48,20 +48,12 @@ export class ErrorBoundary extends React.Component<
               type="button"
               onClick={() => {
                 this.setState({ hasError: false, message: '' });
+                window.history.pushState({}, '', '/');
+                window.location.reload();
               }}
-              className="px-5 py-2.5 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-xs font-medium rounded-md hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5] transition-colors"
+              className="px-5 py-2.5 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-xs font-medium rounded-md hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5]"
             >
-              Try Again
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                this.setState({ hasError: false, message: '' });
-                window.location.href = '/';
-              }}
-              className="px-5 py-2.5 border border-[#1C1917] dark:border-[#D6CFC5] text-[#1C1917] dark:text-[#F3EFE9] text-xs font-medium rounded-md hover:bg-[#F3EFE9] dark:hover:bg-[#241F1B] transition-colors"
-            >
-              Return to Home
+              Reload Storefront
             </button>
           </div>
         </div>
@@ -69,4 +61,3 @@ export class ErrorBoundary extends React.Component<
     );
   }
 }
-

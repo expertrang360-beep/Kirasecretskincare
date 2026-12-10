@@ -17,27 +17,12 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kira Secret Skincare" />
     <meta property="og:url" content="https://kirasecretskincare1.com/" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://kirasecretskincare1.com/src/assets/images/hero_kira_editorial_1796899658661.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Kira Secret Skincare Luxury Editorial" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@kirasecretskincare" />
     <meta name="twitter:title" content="Kira Secret Skincare – Botanical & Clinical Care" />
     <meta
       name="twitter:description"
       content="Explore Kira Secret Skincare. Refined botanical serums, barrier creams, and gentle cleansers crafted for radiant, resilient skin."
     />
-    <meta name="twitter:image" content="https://kirasecretskincare1.com/src/assets/images/hero_kira_editorial_1796899658661.jpg" />
-    <meta name="theme-color" content="#FAF8F5" id="theme-color-meta" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Kira Secret" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -49,14 +34,11 @@
         try {
           var saved = localStorage.getItem('kira_theme');
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = saved === 'dark' || (!saved && prefersDark);
-          if (isDark) {
+          if (saved === 'dark' || (!saved && prefersDark)) {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');
           }
-          var metaTheme = document.getElementById('theme-color-meta');
-          if (metaTheme) metaTheme.setAttribute('content', isDark ? '#141210' : '#FAF8F5');
         } catch (e) {}
       })();
     </script>

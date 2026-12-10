@@ -19,21 +19,6 @@ async function startServer() {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-    res.setHeader(
-      'Content-Security-Policy',
-      [
-        "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com https://*.nomba.com https://cdn.jsdelivr.net",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' data: blob: https://kirasecretskincare1.com https://*.wp.com https://*.googleusercontent.com https://images.unsplash.com https://*",
-        "connect-src 'self' https://kirasecretskincare1.com https://open.er-api.com https://*.nomba.com https://api.nomba.com",
-        "frame-src 'self' https://*.nomba.com",
-        "object-src 'none'",
-        "base-uri 'self'",
-      ].join('; ')
-    );
     next();
   });
 
@@ -131,43 +116,6 @@ async function startServer() {
       `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
     );
   });
-
-  // PWA: Manifest & Service Worker & Brand Icons
-  app.get(['/manifest.webmanifest', '/manifest.json'], (_req, res) => {
-    res.setHeader('Content-Type', 'application/manifest+json');
-    res.setHeader('Cache-Control', 'public, max-age=3600');
-    const p = path.resolve(process.cwd(), 'public/manifest.webmanifest');
-    if (fs.existsSync(p)) {
-      res.sendFile(p);
-    } else {
-      res.status(404).json({ error: 'Manifest not found' });
-    }
-  });
-
-  app.get('/sw.js', (_req, res) => {
-    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-    const p = path.resolve(process.cwd(), 'public/sw.js');
-    if (fs.existsSync(p)) {
-      res.sendFile(p);
-    } else {
-      res.status(404).send('// Service worker not found');
-    }
-  });
-
-  app.get(
-    ['/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'],
-    (_req, res) => {
-      res.setHeader('Content-Type', 'image/svg+xml');
-      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
-      const p = path.resolve(process.cwd(), 'public/icon.svg');
-      if (fs.existsSync(p)) {
-        res.sendFile(p);
-      } else {
-        res.status(404).send('Icon not found');
-      }
-    }
-  );
 
   if (!cfg.isProduction) {
     const { createServer: createViteServer } = await import('vite');

@@ -3,7 +3,7 @@ import { Search, SlidersHorizontal } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
 import { apiRequest } from '../lib/apiClient';
-import { applyPageSeo, buildBreadcrumbJsonLd } from '../lib/seo';
+import { applyPageSeo } from '../lib/seo';
 import type { Product, ProductCategory } from '../types/commerce';
 
 interface ShopPageProps {
@@ -42,7 +42,6 @@ export function ShopPage({ categorySlug, initialSearch }: ShopPageProps) {
   }, [initialSearch]);
 
   useEffect(() => {
-    const siteUrl = (import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin;
     if (selectedCategory) {
       const found = categories.find((c) => c.slug === selectedCategory) || null;
       setActiveCategory(found);
@@ -51,14 +50,6 @@ export function ShopPage({ categorySlug, initialSearch }: ShopPageProps) {
         description:
           found?.description || 'Explore curated skincare formulations by Kira Secret Skincare.',
         canonicalPath: `/product-category/${selectedCategory}`,
-        jsonLd: buildBreadcrumbJsonLd(
-          [
-            { name: 'Home', path: '/' },
-            { name: 'Shop', path: '/shop' },
-            { name: found?.name || selectedCategory, path: `/product-category/${selectedCategory}` },
-          ],
-          siteUrl
-        ),
       });
     } else if (search) {
       setActiveCategory(null);
@@ -66,7 +57,6 @@ export function ShopPage({ categorySlug, initialSearch }: ShopPageProps) {
         title: `Search: ${search} – Kira Secret Skincare`,
         description: `Browse skincare formulations matching "${search}" at Kira Secret Skincare.`,
         canonicalPath: `/search?q=${encodeURIComponent(search)}`,
-        noIndex: true,
       });
     } else {
       setActiveCategory(null);
@@ -75,13 +65,6 @@ export function ShopPage({ categorySlug, initialSearch }: ShopPageProps) {
         description:
           'Browse all serums, barrier creams, gentle cleansers, and botanical essences from Kira Secret Skincare.',
         canonicalPath: '/shop',
-        jsonLd: buildBreadcrumbJsonLd(
-          [
-            { name: 'Home', path: '/' },
-            { name: 'Shop', path: '/shop' },
-          ],
-          siteUrl
-        ),
       });
     }
   }, [selectedCategory, search, categories]);

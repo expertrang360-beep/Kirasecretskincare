@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { SmartImage } from '../components/SmartImage';
 import { useStore } from '../context/StoreContext';
+import { formatMoney } from '../lib/format';
 import { applyPageSeo } from '../lib/seo';
 
 export function CartPage() {
@@ -14,8 +15,6 @@ export function CartPage() {
     updateCartShippingAddress,
     navigate,
     showToast,
-    currency,
-    formatPrice,
   } = useStore();
   const [couponCode, setCouponCode] = useState('');
   const [shipCountry, setShipCountry] = useState('NG');
@@ -150,7 +149,7 @@ export function CartPage() {
                     </div>
 
                     <span className="text-base font-semibold text-[#1C1917] dark:text-[#F3EFE9] tabular-nums">
-                      {formatPrice(item.line_total)}
+                      {formatMoney(item.line_total, cart.currency.symbol, cart.currency.code)}
                     </span>
                   </div>
                 </div>
@@ -183,7 +182,7 @@ export function CartPage() {
                 {cart.coupons.map((c) => (
                   <div key={c.code} className="flex justify-between text-xs text-[#7C5C3E] dark:text-[#C8A47E]">
                     <span>
-                      {c.code} (-{formatPrice(c.discount_amount)})
+                      {c.code} (-{formatMoney(c.discount_amount, cart.currency.symbol, cart.currency.code)})
                     </span>
                     <button type="button" onClick={() => removeCoupon(c.code)} className="underline">
                       Remove
@@ -254,7 +253,7 @@ export function CartPage() {
                       </span>
                     </span>
                     <span className="tabular-nums font-medium">
-                      {formatPrice(rate.price)}
+                      {formatMoney(rate.price, cart.currency.symbol, cart.currency.code)}
                     </span>
                   </label>
                 ))}
@@ -265,43 +264,37 @@ export function CartPage() {
               <div className="flex justify-between text-[#57534E] dark:text-[#B5ABA0]">
                 <span>Subtotal</span>
                 <span className="tabular-nums">
-                  {formatPrice(cart.totals.subtotal)}
+                  {formatMoney(cart.totals.subtotal, cart.currency.symbol, cart.currency.code)}
                 </span>
               </div>
               {Number(cart.totals.discount_total) > 0 && (
                 <div className="flex justify-between text-[#7C5C3E] dark:text-[#C8A47E]">
                   <span>Discount</span>
                   <span className="tabular-nums">
-                    -{formatPrice(cart.totals.discount_total)}
+                    -{formatMoney(cart.totals.discount_total, cart.currency.symbol, cart.currency.code)}
                   </span>
                 </div>
               )}
               <div className="flex justify-between text-[#57534E] dark:text-[#B5ABA0]">
                 <span>Shipping</span>
                 <span className="tabular-nums">
-                  {formatPrice(cart.totals.shipping_total)}
+                  {formatMoney(cart.totals.shipping_total, cart.currency.symbol, cart.currency.code)}
                 </span>
               </div>
               {Number(cart.totals.tax_total) > 0 && (
                 <div className="flex justify-between text-[#57534E] dark:text-[#B5ABA0]">
                   <span>Tax</span>
                   <span className="tabular-nums">
-                    {formatPrice(cart.totals.tax_total)}
+                    {formatMoney(cart.totals.tax_total, cart.currency.symbol, cart.currency.code)}
                   </span>
                 </div>
               )}
               <div className="flex justify-between font-semibold text-base text-[#1C1917] dark:text-[#F3EFE9] pt-3 border-t border-[#E6DFD5] dark:border-[#302923]">
                 <span>Total</span>
                 <span className="tabular-nums">
-                  {formatPrice(cart.totals.total)}
+                  {formatMoney(cart.totals.total, cart.currency.symbol, cart.currency.code)}
                 </span>
               </div>
-              {currency !== 'NGN' && (
-                <div className="text-xs text-[#7C5C3E] dark:text-[#C8A47E] bg-[#F5EFE6] dark:bg-[#2A241F] p-3 rounded-lg text-center space-y-0.5">
-                  <p className="font-medium">Estimated in {currency}</p>
-                  <p className="text-[11px] opacity-90">Orders are processed and settled in store base currency ({formatPrice(cart.totals.total, 'NGN')}).</p>
-                </div>
-              )}
             </div>
 
             <button

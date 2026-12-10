@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Heart, Menu, Moon, Search, ShoppingBag, Sun, User, X } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 export function Navbar() {
@@ -8,8 +8,6 @@ export function Navbar() {
     setCartDrawerOpen,
     customer,
     wishlistIds,
-    theme,
-    toggleTheme,
     navigate,
     currentPath,
     health,
@@ -63,7 +61,7 @@ export function Navbar() {
   return (
     <>
       {!bannerDismissed && (
-        <div className="bg-[#1C1917] dark:bg-[#0D0B0A] text-[#FAF8F5] border-b border-transparent dark:border-[#2C2620] text-xs py-2 px-4 flex items-center justify-between gap-4">
+        <div className="bg-[#1C1917] text-[#FAF8F5] text-xs py-2 px-4 flex items-center justify-between gap-4">
           <div className="w-6 hidden sm:block" />
           <p className="text-center tracking-wide truncate">
             {health?.mode === 'development-fixture' ? (
@@ -92,7 +90,7 @@ export function Navbar() {
         </div>
       )}
 
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#141210]/95 backdrop-blur-md border-b border-[#E6DFD5] dark:border-[#302923]">
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E6DFD5]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Single-element Brand Wordmark */}
           <div className="flex items-center gap-3 shrink-0">
@@ -100,14 +98,14 @@ export function Navbar() {
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="md:hidden -ml-2 p-2.5 text-[#1C1917] dark:text-[#F3EFE9] hover:bg-[#F3EFE9] dark:hover:bg-[#241F1B] rounded-md transition-colors"
+              className="md:hidden -ml-2 p-2.5 text-[#1C1917] hover:bg-[#F3EFE9] rounded-md transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
             <a
               href="/"
               onClick={(e) => handleLink(e, '/')}
-              className="font-display text-2xl sm:text-[26px] font-medium tracking-tight text-[#1C1917] dark:text-[#F3EFE9] whitespace-nowrap shrink-0"
+              className="font-display text-2xl sm:text-[26px] font-medium tracking-tight text-[#1C1917] whitespace-nowrap shrink-0"
             >
               Kira Secret
             </a>
@@ -116,7 +114,7 @@ export function Navbar() {
           {/* Zone 2: 5 concise single-line text navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm text-[#57534E] dark:text-[#B5ABA0]"
+            className="hidden md:flex items-center gap-7 text-sm text-[#57534E]"
           >
             {navItems.map((item) => {
               const active = currentPath.startsWith(item.href);
@@ -127,8 +125,8 @@ export function Navbar() {
                   onClick={(e) => handleLink(e, item.href)}
                   className={`whitespace-nowrap shrink-0 py-1 border-b transition-colors duration-150 ${
                     active
-                      ? 'text-[#1C1917] dark:text-[#F3EFE9] border-[#1C1917] dark:border-[#F3EFE9] font-medium'
-                      : 'border-transparent hover:text-[#1C1917] dark:hover:text-[#F3EFE9] hover:border-[#7C5C3E] dark:hover:border-[#C8A47E]'
+                      ? 'text-[#1C1917] border-[#1C1917] font-medium'
+                      : 'border-transparent hover:text-[#1C1917] hover:border-[#7C5C3E]'
                   }`}
                 >
                   {item.label}
@@ -138,27 +136,13 @@ export function Navbar() {
           </nav>
 
           {/* Zone 3: Essential Commerce Actions */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#1C1917] dark:text-[#F3EFE9] hover:bg-[#F3EFE9] dark:hover:bg-[#241F1B] rounded-md transition-colors"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-[18px] h-[18px]" strokeWidth={1.6} />
-              ) : (
-                <Moon className="w-[18px] h-[18px]" strokeWidth={1.6} />
-              )}
-            </button>
-
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label="Search products"
               aria-expanded={searchOpen}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#1C1917] dark:text-[#F3EFE9] hover:bg-[#F3EFE9] dark:hover:bg-[#241F1B] rounded-md transition-colors"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#1C1917] hover:bg-[#F3EFE9] rounded-md transition-colors"
             >
               <Search className="w-[18px] h-[18px]" strokeWidth={1.6} />
             </button>
@@ -167,7 +151,7 @@ export function Navbar() {
               href={customer ? '/my-account' : '/login'}
               onClick={(e) => handleLink(e, customer ? '/my-account' : '/login')}
               aria-label={customer ? 'My Account' : 'Sign in'}
-              className="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center text-[#1C1917] dark:text-[#F3EFE9] hover:bg-[#F3EFE9] dark:hover:bg-[#241F1B] rounded-md transition-colors"
+              className="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center text-[#1C1917] hover:bg-[#F3EFE9] rounded-md transition-colors"
             >
               <User className="w-[18px] h-[18px]" strokeWidth={1.6} />
             </a>
@@ -176,11 +160,11 @@ export function Navbar() {
               href="/wishlist"
               onClick={(e) => handleLink(e, '/wishlist')}
               aria-label={`Wishlist (${wishlistIds.length} items)`}
-              className="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center gap-1 px-2 text-[#1C1917] dark:text-[#F3EFE9] hover:bg-[#F3EFE9] dark:hover:bg-[#241F1B] rounded-md transition-colors"
+              className="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center gap-1 px-2 text-[#1C1917] hover:bg-[#F3EFE9] rounded-md transition-colors"
             >
               <Heart className="w-[18px] h-[18px]" strokeWidth={1.6} />
               {wishlistIds.length > 0 && (
-                <span className="text-xs tabular-nums text-[#57534E] dark:text-[#B5ABA0]">{wishlistIds.length}</span>
+                <span className="text-xs tabular-nums text-[#57534E]">{wishlistIds.length}</span>
               )}
             </a>
 
@@ -188,7 +172,7 @@ export function Navbar() {
               type="button"
               onClick={() => setCartDrawerOpen(true)}
               aria-label={`Shopping bag (${cart.item_count} items)`}
-              className="min-w-[44px] min-h-[40px] px-3 flex items-center justify-center gap-2 bg-[#1C1917] text-[#FAF8F5] hover:bg-[#332E2A] dark:bg-[#FAF8F5] dark:text-[#1C1917] dark:hover:bg-[#E6DFD5] rounded-md text-xs font-medium tracking-wide whitespace-nowrap shrink-0 transition-colors"
+              className="min-w-[44px] min-h-[40px] px-3 flex items-center justify-center gap-2 bg-[#1C1917] text-[#FAF8F5] hover:bg-[#332E2A] rounded-md text-xs font-medium tracking-wide whitespace-nowrap shrink-0 transition-colors"
             >
               <ShoppingBag className="w-4 h-4" strokeWidth={1.6} />
               <span className="tabular-nums">Bag ({cart.item_count})</span>
@@ -198,9 +182,9 @@ export function Navbar() {
 
         {/* Inline Expandable Search Bar */}
         {searchOpen && (
-          <div className="border-t border-[#E6DFD5] dark:border-[#302923] bg-[#FAF8F5] dark:bg-[#141210] px-4 sm:px-6 lg:px-8 py-3">
+          <div className="border-t border-[#E6DFD5] bg-[#FAF8F5] px-4 sm:px-6 lg:px-8 py-3">
             <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto flex items-center gap-3">
-              <Search className="w-4 h-4 text-[#57534E] dark:text-[#B5ABA0] shrink-0" />
+              <Search className="w-4 h-4 text-[#57534E] shrink-0" />
               <label htmlFor="header-product-search" className="sr-only">
                 Search products
               </label>
@@ -211,11 +195,11 @@ export function Navbar() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search serums, ceramide creams, cleansers, SKU..."
                 autoFocus
-                className="w-full bg-transparent text-sm text-[#1C1917] dark:text-[#F3EFE9] placeholder:text-[#57534E]/70 dark:placeholder:text-[#B5ABA0]/70 py-2 focus:outline-none"
+                className="w-full bg-transparent text-sm text-[#1C1917] placeholder:text-[#57534E]/70 py-2 focus:outline-none"
               />
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-xs font-medium rounded-md whitespace-nowrap shrink-0 hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5] transition-colors"
+                className="px-4 py-2 bg-[#1C1917] text-[#FAF8F5] text-xs font-medium rounded-md whitespace-nowrap shrink-0 hover:bg-[#332E2A] transition-colors"
               >
                 Search
               </button>
@@ -223,7 +207,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => setSearchOpen(false)}
                 aria-label="Close search"
-                className="p-2 text-[#57534E] dark:text-[#B5ABA0] hover:text-[#1C1917] dark:hover:text-[#F3EFE9]"
+                className="p-2 text-[#57534E] hover:text-[#1C1917]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -244,26 +228,23 @@ export function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
-            className="relative w-[86vw] max-w-[340px] bg-[#FAF8F5] dark:bg-[#141210] border-r border-transparent dark:border-[#302923] h-full flex flex-col justify-between p-6 overflow-y-auto shadow-xl"
+            className="relative w-[86vw] max-w-[340px] bg-[#FAF8F5] h-full flex flex-col justify-between p-6 overflow-y-auto shadow-xl"
           >
             <div>
-              <div className="flex items-center justify-between pb-5 border-b border-[#E6DFD5] dark:border-[#302923]">
-                <span className="font-display text-2xl text-[#1C1917] dark:text-[#F3EFE9]">Kira Secret</span>
+              <div className="flex items-center justify-between pb-5 border-b border-[#E6DFD5]">
+                <span className="font-display text-2xl text-[#1C1917]">Kira Secret</span>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close menu"
-                  className="p-2 text-[#1C1917] dark:text-[#F3EFE9]"
+                  className="p-2 text-[#1C1917]"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <form
-                onSubmit={handleSearchSubmit}
-                className="mt-5 flex items-center border border-[#E6DFD5] dark:border-[#302923] bg-white dark:bg-[#1E1A17] rounded-md px-3"
-              >
-                <Search className="w-4 h-4 text-[#57534E] dark:text-[#B5ABA0] shrink-0" />
+              <form onSubmit={handleSearchSubmit} className="mt-5 flex items-center border border-[#E6DFD5] bg-white rounded-md px-3">
+                <Search className="w-4 h-4 text-[#57534E] shrink-0" />
                 <label htmlFor="mobile-product-search" className="sr-only">
                   Search skincare
                 </label>
@@ -273,7 +254,7 @@ export function Navbar() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search skincare..."
-                  className="w-full py-2.5 px-2 text-sm text-[#1C1917] dark:text-[#F3EFE9] bg-transparent focus:outline-none"
+                  className="w-full py-2.5 px-2 text-sm bg-transparent focus:outline-none"
                 />
               </form>
 
@@ -281,7 +262,7 @@ export function Navbar() {
                 <a
                   href="/shop"
                   onClick={(e) => handleLink(e, '/shop')}
-                  className="block py-3 text-base font-medium text-[#1C1917] dark:text-[#F3EFE9] border-b border-[#E6DFD5]/70 dark:border-[#302923]"
+                  className="block py-3 text-base font-medium text-[#1C1917] border-b border-[#E6DFD5]/70"
                 >
                   Shop All Formulations
                 </a>
@@ -290,56 +271,49 @@ export function Navbar() {
                     key={cat.id}
                     href={`/product-category/${cat.slug}`}
                     onClick={(e) => handleLink(e, `/product-category/${cat.slug}`)}
-                    className="block py-2.5 text-sm text-[#57534E] dark:text-[#B5ABA0] hover:text-[#1C1917] dark:hover:text-[#F3EFE9]"
+                    className="block py-2.5 text-sm text-[#57534E] hover:text-[#1C1917]"
                   >
                     {cat.name}
                   </a>
                 ))}
-                <div className="pt-4 border-t border-[#E6DFD5] dark:border-[#302923] space-y-1">
+                <div className="pt-4 border-t border-[#E6DFD5] space-y-1">
                   <a
                     href="/about"
                     onClick={(e) => handleLink(e, '/about')}
-                    className="block py-2.5 text-sm text-[#1C1917] dark:text-[#F3EFE9]"
+                    className="block py-2.5 text-sm text-[#1C1917]"
                   >
                     About the Brand
                   </a>
                   <a
                     href="/faq"
                     onClick={(e) => handleLink(e, '/faq')}
-                    className="block py-2.5 text-sm text-[#1C1917] dark:text-[#F3EFE9]"
+                    className="block py-2.5 text-sm text-[#1C1917]"
                   >
                     FAQ
                   </a>
                   <a
                     href="/track-order"
                     onClick={(e) => handleLink(e, '/track-order')}
-                    className="block py-2.5 text-sm text-[#1C1917] dark:text-[#F3EFE9]"
+                    className="block py-2.5 text-sm text-[#1C1917]"
                   >
                     Track Your Order
                   </a>
                   <a
                     href="/contact"
                     onClick={(e) => handleLink(e, '/contact')}
-                    className="block py-2.5 text-sm text-[#1C1917] dark:text-[#F3EFE9]"
+                    className="block py-2.5 text-sm text-[#1C1917]"
                   >
                     Contact &amp; Concierge
-                  </a>
-                  <a
-                    href="/admin"
-                    onClick={(e) => handleLink(e, '/admin')}
-                    className="block py-2.5 text-sm text-[#7C5C3E] dark:text-[#C8A47E]"
-                  >
-                    Store Admin
                   </a>
                 </div>
               </nav>
             </div>
 
-            <div className="pt-6 border-t border-[#E6DFD5] dark:border-[#302923] space-y-3">
+            <div className="pt-6 border-t border-[#E6DFD5] space-y-3">
               <a
                 href={customer ? '/my-account' : '/login'}
                 onClick={(e) => handleLink(e, customer ? '/my-account' : '/login')}
-                className="flex items-center gap-3 py-2 text-sm text-[#1C1917] dark:text-[#F3EFE9]"
+                className="flex items-center gap-3 py-2 text-sm text-[#1C1917]"
               >
                 <User className="w-4 h-4" />
                 <span>{customer ? `Account (${customer.first_name})` : 'Sign In / Register'}</span>
@@ -347,19 +321,11 @@ export function Navbar() {
               <a
                 href="/wishlist"
                 onClick={(e) => handleLink(e, '/wishlist')}
-                className="flex items-center gap-3 py-2 text-sm text-[#1C1917] dark:text-[#F3EFE9]"
+                className="flex items-center gap-3 py-2 text-sm text-[#1C1917]"
               >
                 <Heart className="w-4 h-4" />
                 <span>Wishlist ({wishlistIds.length})</span>
               </a>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="flex items-center gap-3 py-2 text-sm text-[#1C1917] dark:text-[#F3EFE9] w-full text-left"
-              >
-                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                <span>{theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
-              </button>
             </div>
           </div>
         </div>

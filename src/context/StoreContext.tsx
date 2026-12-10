@@ -9,9 +9,6 @@ import type {
 } from '../types/commerce';
 
 const GUEST_WISHLIST_KEY = 'kira_guest_wishlist_ids';
-const THEME_STORAGE_KEY = 'kira_theme';
-
-export type ThemeMode = 'light' | 'dark';
 
 const EMPTY_CART: CartState = {
   items: [],
@@ -44,8 +41,6 @@ interface StoreContextValue {
   health: IntegrationHealthStatus | null;
   toastMessage: string | null;
   showToast: (msg: string) => void;
-  theme: ThemeMode;
-  toggleTheme: () => void;
   navigate: (to: string) => void;
   currentPath: string;
   refreshCart: () => Promise<void>;
@@ -81,19 +76,6 @@ function readGuestWishlist(): number[] {
   }
 }
 
-function readInitialTheme(): ThemeMode {
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return 'light';
-}
-
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [currentPath, setCurrentPath] = useState<string>(
     () => window.location.pathname + window.location.search
@@ -111,20 +93,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [compareIds, setCompareIds] = useState<number[]>([]);
   const [health, setHealth] = useState<IntegrationHealthStatus | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [theme, setTheme] = useState<ThemeMode>(() => readInitialTheme());
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -371,8 +339,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         health,
         toastMessage,
         showToast,
-        theme,
-        toggleTheme,
         navigate,
         currentPath,
         refreshCart,

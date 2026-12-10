@@ -54,37 +54,28 @@ export function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-white dark:bg-[#1E1A17] border border-[#E6DFD5] dark:border-[#302923] rounded-xl p-8 space-y-6">
+      <div className="bg-white border border-[#E6DFD5] rounded-xl p-8 space-y-6">
         <div>
-          <p className="text-xs uppercase tracking-wider text-[#57534E] dark:text-[#B5ABA0]">Customer Account</p>
-          <h1 className="mt-1 font-display text-3xl text-[#1C1917] dark:text-[#F3EFE9]">
+          <p className="text-xs uppercase tracking-wider text-[#57534E]">Customer Account</p>
+          <h1 className="mt-1 font-display text-3xl text-[#1C1917]">
             {mode === 'login' ? 'Sign In' : 'Reset Password'}
           </h1>
         </div>
 
         {error && (
-          <div
-            role="alert"
-            className="bg-[#FEF2F2] dark:bg-[#2C1515] border border-[#FECACA] dark:border-[#7F1D1D] text-[#991B1B] dark:text-[#FCA5A5] text-xs p-3 rounded-md"
-          >
+          <div role="alert" className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs p-3 rounded-md">
             {error}
           </div>
         )}
         {resetMessage && (
-          <div
-            role="status"
-            className="bg-[#F3EFE9] dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#302923] text-[#1C1917] dark:text-[#F3EFE9] text-xs p-3 rounded-md"
-          >
+          <div role="status" className="bg-[#F3EFE9] border border-[#E6DFD5] text-[#1C1917] text-xs p-3 rounded-md">
             {resetMessage}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label
-              htmlFor="login-identifier"
-              className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1"
-            >
+            <label htmlFor="login-identifier" className="block text-xs font-medium text-[#57534E] mb-1">
               {mode === 'login' ? 'Email Address or Username' : 'Email Address'}
             </label>
             <input
@@ -95,16 +86,13 @@ export function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3.5 py-2.5 text-sm"
+              className="w-full border border-[#E6DFD5] rounded-md px-3.5 py-2.5 text-sm"
             />
           </div>
 
           {mode === 'login' && (
             <div>
-              <label
-                htmlFor="login-password"
-                className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1"
-              >
+              <label htmlFor="login-password" className="block text-xs font-medium text-[#57534E] mb-1">
                 Password
               </label>
               <input
@@ -114,7 +102,7 @@ export function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3.5 py-2.5 text-sm"
+                className="w-full border border-[#E6DFD5] rounded-md px-3.5 py-2.5 text-sm"
               />
             </div>
           )}
@@ -122,7 +110,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-3 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-sm font-medium rounded-md hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5] transition-colors disabled:opacity-60"
+            className="w-full py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] transition-colors disabled:opacity-60"
           >
             {busy
               ? 'Please wait...'
@@ -132,7 +120,7 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="pt-4 border-t border-[#E6DFD5] dark:border-[#302923] flex items-center justify-between text-xs text-[#57534E] dark:text-[#B5ABA0]">
+        <div className="pt-4 border-t border-[#E6DFD5] flex items-center justify-between text-xs text-[#57534E]">
           <button
             type="button"
             onClick={() => {
@@ -140,7 +128,7 @@ export function LoginPage() {
               setResetMessage(null);
               setMode(mode === 'login' ? 'reset' : 'login');
             }}
-            className="underline hover:text-[#1C1917] dark:hover:text-[#F3EFE9]"
+            className="underline hover:text-[#1C1917]"
           >
             {mode === 'login' ? 'Forgot password?' : 'Back to sign in'}
           </button>
@@ -150,7 +138,7 @@ export function LoginPage() {
               e.preventDefault();
               navigate('/register');
             }}
-            className="underline hover:text-[#1C1917] dark:hover:text-[#F3EFE9]"
+            className="underline hover:text-[#1C1917]"
           >
             Create an account
           </a>
@@ -200,19 +188,14 @@ export function RegisterPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-white dark:bg-[#1E1A17] border border-[#E6DFD5] dark:border-[#302923] rounded-xl p-8 space-y-6">
+      <div className="bg-white border border-[#E6DFD5] rounded-xl p-8 space-y-6">
         <div>
-          <p className="text-xs uppercase tracking-wider text-[#57534E] dark:text-[#B5ABA0]">
-            Customer Registration
-          </p>
-          <h1 className="mt-1 font-display text-3xl text-[#1C1917] dark:text-[#F3EFE9]">Create Account</h1>
+          <p className="text-xs uppercase tracking-wider text-[#57534E]">Customer Registration</p>
+          <h1 className="mt-1 font-display text-3xl text-[#1C1917]">Create Account</h1>
         </div>
 
         {error && (
-          <div
-            role="alert"
-            className="bg-[#FEF2F2] dark:bg-[#2C1515] border border-[#FECACA] dark:border-[#7F1D1D] text-[#991B1B] dark:text-[#FCA5A5] text-xs p-3 rounded-md"
-          >
+          <div role="alert" className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs p-3 rounded-md">
             {error}
           </div>
         )}
@@ -220,10 +203,7 @@ export function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label
-                htmlFor="reg-first-name"
-                className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1"
-              >
+              <label htmlFor="reg-first-name" className="block text-xs font-medium text-[#57534E] mb-1">
                 First Name
               </label>
               <input
@@ -233,14 +213,11 @@ export function RegisterPage() {
                 required
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3 py-2.5 text-sm"
+                className="w-full border border-[#E6DFD5] rounded-md px-3 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label
-                htmlFor="reg-last-name"
-                className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1"
-              >
+              <label htmlFor="reg-last-name" className="block text-xs font-medium text-[#57534E] mb-1">
                 Last Name
               </label>
               <input
@@ -250,16 +227,13 @@ export function RegisterPage() {
                 required
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3 py-2.5 text-sm"
+                className="w-full border border-[#E6DFD5] rounded-md px-3 py-2.5 text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label
-              htmlFor="reg-email"
-              className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1"
-            >
+            <label htmlFor="reg-email" className="block text-xs font-medium text-[#57534E] mb-1">
               Email Address
             </label>
             <input
@@ -269,15 +243,12 @@ export function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3 py-2.5 text-sm"
+              className="w-full border border-[#E6DFD5] rounded-md px-3 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="reg-password"
-              className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1"
-            >
+            <label htmlFor="reg-password" className="block text-xs font-medium text-[#57534E] mb-1">
               Password (minimum 8 characters)
             </label>
             <input
@@ -288,20 +259,20 @@ export function RegisterPage() {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3 py-2.5 text-sm"
+              className="w-full border border-[#E6DFD5] rounded-md px-3 py-2.5 text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-3 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-sm font-medium rounded-md hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5] transition-colors disabled:opacity-60"
+            className="w-full py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] transition-colors disabled:opacity-60"
           >
             {busy ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-[#E6DFD5] dark:border-[#302923] text-xs text-[#57534E] dark:text-[#B5ABA0] text-center">
+        <div className="pt-4 border-t border-[#E6DFD5] text-xs text-[#57534E] text-center">
           Already have an account?{' '}
           <a
             href="/login"
@@ -309,7 +280,7 @@ export function RegisterPage() {
               e.preventDefault();
               navigate('/login');
             }}
-            className="underline text-[#1C1917] dark:text-[#F3EFE9]"
+            className="underline text-[#1C1917]"
           >
             Sign in
           </a>

@@ -20,24 +20,24 @@ export function AboutPage() {
     <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-5">
-          <p className="text-xs uppercase tracking-[0.16em] text-[#7C5C3E] dark:text-[#C8A47E]">About the Brand</p>
-          <h1 className="font-display text-4xl sm:text-5xl text-[#1C1917] dark:text-[#F3EFE9] leading-tight">
+          <p className="text-xs uppercase tracking-[0.16em] text-[#7C5C3E]">About the Brand</p>
+          <h1 className="font-display text-4xl sm:text-5xl text-[#1C1917] leading-tight">
             Skincare designed for steady, barrier-first radiance
           </h1>
-          <p className="text-base text-[#57534E] dark:text-[#B5ABA0] leading-relaxed">
+          <p className="text-base text-[#57534E] leading-relaxed">
             Kira Secret Skincare focuses on thoughtful, uncomplicated daily routines. Every formula is curated to support hydration, even skin tone, and long-term barrier resilience without unnecessary complexity.
           </p>
           <button
             type="button"
             onClick={() => navigate('/shop')}
-            className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-sm font-medium rounded-md hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5]"
+            className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A]"
           >
             Explore the Collection
           </button>
         </div>
 
         <div className="lg:col-span-6">
-          <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F3EFE9] dark:bg-[#1E1A17]">
+          <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F3EFE9]">
             <SmartImage
               src="/src/assets/images/editorial_ritual_story_1796899661249.jpg"
               alt="Kira Secret Skincare apothecary formulation table"
@@ -47,22 +47,22 @@ export function AboutPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-[#E6DFD5] dark:border-[#302923]">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-[#E6DFD5]">
         <div>
-          <h2 className="font-display text-2xl text-[#1C1917] dark:text-[#F3EFE9]">Ingredient Clarity</h2>
-          <p className="mt-2 text-sm text-[#57534E] dark:text-[#B5ABA0] leading-relaxed">
+          <h2 className="font-display text-2xl text-[#1C1917]">Ingredient Clarity</h2>
+          <p className="mt-2 text-sm text-[#57534E] leading-relaxed">
             Full ingredient lists and usage guidance are published directly from our product catalog so you know what touches your skin.
           </p>
         </div>
         <div>
-          <h2 className="font-display text-2xl text-[#1C1917] dark:text-[#F3EFE9]">Balanced Daily Rituals</h2>
-          <p className="mt-2 text-sm text-[#57534E] dark:text-[#B5ABA0] leading-relaxed">
+          <h2 className="font-display text-2xl text-[#1C1917]">Balanced Daily Rituals</h2>
+          <p className="mt-2 text-sm text-[#57534E] leading-relaxed">
             Gentle amino cleansing, humectant-rich serums, and ceramide barrier creams designed to layer effortlessly morning and evening.
           </p>
         </div>
         <div>
-          <h2 className="font-display text-2xl text-[#1C1917] dark:text-[#F3EFE9]">Direct Care &amp; Support</h2>
-          <p className="mt-2 text-sm text-[#57534E] dark:text-[#B5ABA0] leading-relaxed">
+          <h2 className="font-display text-2xl text-[#1C1917]">Direct Care &amp; Support</h2>
+          <p className="mt-2 text-sm text-[#57534E] leading-relaxed">
             Dedicated customer guidance via email and WhatsApp concierge to help you choose products suited to your skin goals.
           </p>
         </div>
@@ -114,9 +114,9 @@ export function ContactPage() {
     <div className="max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-5 space-y-5">
-          <p className="text-xs uppercase tracking-[0.16em] text-[#7C5C3E] dark:text-[#C8A47E]">Customer Care</p>
-          <h1 className="font-display text-4xl text-[#1C1917] dark:text-[#F3EFE9]">Contact Kira Secret</h1>
-          <p className="text-sm text-[#57534E] dark:text-[#B5ABA0] leading-relaxed">
+          <p className="text-xs uppercase tracking-[0.16em] text-[#7C5C3E]">Customer Care</p>
+          <h1 className="font-display text-4xl text-[#1C1917]">Contact Kira Secret</h1>
+          <p className="text-sm text-[#57534E] leading-relaxed">
             Questions about an existing WooCommerce order, delivery timelines, or selecting a routine? Send us a note and our team will assist promptly.
           </p>
 
@@ -125,9 +125,9 @@ export function ContactPage() {
               href={`https://wa.me/${cleanWa}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-5 py-3 bg-[#F3EFE9] dark:bg-[#1E1A17] border border-[#E6DFD5] dark:border-[#302923] rounded-md text-xs font-medium text-[#1C1917] dark:text-[#F3EFE9] hover:border-[#7C5C3E] dark:hover:border-[#C8A47E]"
+              className="inline-flex items-center gap-2.5 px-5 py-3 bg-[#F3EFE9] border border-[#E6DFD5] rounded-md text-xs font-medium text-[#1C1917] hover:border-[#7C5C3E]"
             >
-              <MessageCircle className="w-4 h-4 text-[#7C5C3E] dark:text-[#C8A47E]" />
+              <MessageCircle className="w-4 h-4 text-[#7C5C3E]" />
               <span>Chat on WhatsApp Concierge</span>
             </a>
           )}
@@ -135,48 +135,48 @@ export function ContactPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-7 bg-white dark:bg-[#1E1A17] border border-[#E6DFD5] dark:border-[#302923] rounded-xl p-8 space-y-4"
+          className="lg:col-span-7 bg-white border border-[#E6DFD5] rounded-xl p-8 space-y-4"
         >
           {sent && (
-            <div className="bg-[#F3EFE9] dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] p-4 rounded-md text-xs text-[#1C1917] dark:text-[#F3EFE9]">
+            <div className="bg-[#F3EFE9] border border-[#E6DFD5] p-4 rounded-md text-xs text-[#1C1917]">
               {sent}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1">Full Name</label>
+            <label className="block text-xs font-medium text-[#57534E] mb-1">Full Name</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3.5 py-2.5 text-sm"
+              className="w-full border border-[#E6DFD5] rounded-md px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1">Email Address</label>
+            <label className="block text-xs font-medium text-[#57534E] mb-1">Email Address</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3.5 py-2.5 text-sm"
+              className="w-full border border-[#E6DFD5] rounded-md px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#57534E] dark:text-[#B5ABA0] mb-1">Message</label>
+            <label className="block text-xs font-medium text-[#57534E] mb-1">Message</label>
             <textarea
               required
               rows={5}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] text-[#1C1917] dark:text-[#F3EFE9] rounded-md px-3.5 py-2.5 text-sm"
+              className="w-full border border-[#E6DFD5] rounded-md px-3.5 py-2.5 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={sending}
-            className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-sm font-medium rounded-md hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5]"
+            className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A]"
           >
             {sending ? 'Sending...' : 'Send Message'}
           </button>
@@ -222,12 +222,12 @@ export function FaqPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14">
-      <div className="border-b border-[#E6DFD5] dark:border-[#302923] pb-6">
-        <p className="text-xs uppercase tracking-wider text-[#7C5C3E] dark:text-[#C8A47E]">Support</p>
-        <h1 className="mt-1 font-display text-4xl text-[#1C1917] dark:text-[#F3EFE9]">Frequently Asked Questions</h1>
+      <div className="border-b border-[#E6DFD5] pb-6">
+        <p className="text-xs uppercase tracking-wider text-[#7C5C3E]">Support</p>
+        <h1 className="mt-1 font-display text-4xl text-[#1C1917]">Frequently Asked Questions</h1>
       </div>
 
-      <div className="mt-8 divide-y divide-[#E6DFD5] dark:divide-[#302923]">
+      <div className="mt-8 divide-y divide-[#E6DFD5]">
         {FAQ_ITEMS.map((item, idx) => {
           const open = openIdx === idx;
           return (
@@ -237,14 +237,14 @@ export function FaqPage() {
                 onClick={() => setOpenIdx(open ? null : idx)}
                 className="w-full flex items-center justify-between gap-4 text-left"
               >
-                <span className="text-base font-medium text-[#1C1917] dark:text-[#F3EFE9]">{item.q}</span>
+                <span className="text-base font-medium text-[#1C1917]">{item.q}</span>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#57534E] dark:text-[#B5ABA0] shrink-0 transition-transform ${
+                  className={`w-4 h-4 text-[#57534E] shrink-0 transition-transform ${
                     open ? 'rotate-180' : ''
                   }`}
                 />
               </button>
-              {open && <p className="mt-3 text-sm text-[#57534E] dark:text-[#B5ABA0] leading-relaxed">{item.a}</p>}
+              {open && <p className="mt-3 text-sm text-[#57534E] leading-relaxed">{item.a}</p>}
             </div>
           );
         })}
@@ -343,16 +343,16 @@ export function PolicyPage({
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 space-y-8">
-      <div className="border-b border-[#E6DFD5] dark:border-[#302923] pb-6">
-        <p className="text-xs uppercase tracking-wider text-[#7C5C3E] dark:text-[#C8A47E]">Store Policies</p>
-        <h1 className="mt-1 font-display text-4xl text-[#1C1917] dark:text-[#F3EFE9]">{content.title}</h1>
+      <div className="border-b border-[#E6DFD5] pb-6">
+        <p className="text-xs uppercase tracking-wider text-[#7C5C3E]">Store Policies</p>
+        <h1 className="mt-1 font-display text-4xl text-[#1C1917]">{content.title}</h1>
       </div>
 
       <div className="space-y-8">
         {content.sections.map((sec) => (
           <section key={sec.heading} className="space-y-2">
-            <h2 className="font-display text-2xl text-[#1C1917] dark:text-[#F3EFE9]">{sec.heading}</h2>
-            <p className="text-sm sm:text-base text-[#57534E] dark:text-[#B5ABA0] leading-relaxed">{sec.body}</p>
+            <h2 className="font-display text-2xl text-[#1C1917]">{sec.heading}</h2>
+            <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">{sec.body}</p>
           </section>
         ))}
       </div>

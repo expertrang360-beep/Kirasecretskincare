@@ -12,13 +12,7 @@ export interface SessionPayload {
   isDevFixture?: boolean;
 }
 
-export interface AdminSessionPayload {
-  role: 'admin';
-  exp: number;
-}
-
 export const SESSION_COOKIE_NAME = 'kira_session';
-export const ADMIN_SESSION_COOKIE_NAME = 'kira_admin_session';
 export const CART_COOKIE_NAME = 'kira_cart_token';
 
 // --- Input Sanitization & Safe HTML ---
@@ -139,61 +133,10 @@ export function extractSessionFromRequest(req: Request): SessionPayload | null {
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const bearerToken = authHeader.slice(7).trim();
     const verified = verifySessionToken(bearerToken);
-    if (verified && verified.role === 'customer') return verified;
-  }
-  const cookies = parseCookies(req.headers.cookie);
-  const cookieSession = verifySessionToken(cookies[SESSION_COOKIE_NAME]);
-  return cookieSession && cookieSession.role === 'customer' ? cookieSession : null;
-}
-
-export function signAdminSessionToken(ttlSeconds = 60 * 60 * 12): string {
-  const cfg = getServerConfig();
-  const fullPayload: AdminSessionPayload = {
-    role: 'admin',
-    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
-  };
-  const encoded = base64UrlEncode(JSON.stringify(fullPayload));
-  const signature = base64UrlEncode(
-    crypto.createHmac('sha256', cfg.sessionSecret).update(encoded).digest()
-  );
-  return `${encoded}.${signature}`;
-}
-
-export function verifyAdminSessionToken(token: string | undefined): AdminSessionPayload | null {
-  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
-  const parts = token.split('.');
-  if (parts.length !== 2) return null;
-  const [encoded, sig] = parts;
-  const cfg = getServerConfig();
-
-  const expectedSig = base64UrlEncode(
-    crypto.createHmac('sha256', cfg.sessionSecret).update(encoded).digest()
-  );
-
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expectedSig);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return null;
-  }
-
-  try {
-    const parsed = JSON.parse(base64UrlDecode(encoded).toString('utf8')) as AdminSessionPayload;
-    if (!parsed || parsed.role !== 'admin' || !parsed.exp) return null;
-    if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-export function extractAdminSessionFromRequest(req: Request): AdminSessionPayload | null {
-  const adminTokenHeader = req.headers['x-admin-token'];
-  if (typeof adminTokenHeader === 'string' && adminTokenHeader.trim()) {
-    const verified = verifyAdminSessionToken(adminTokenHeader.trim());
     if (verified) return verified;
   }
   const cookies = parseCookies(req.headers.cookie);
-  return verifyAdminSessionToken(cookies[ADMIN_SESSION_COOKIE_NAME]);
+  return verifySessionToken(cookies[SESSION_COOKIE_NAME]);
 }
 
 function isHttpsRequest(req: Request): boolean {
@@ -283,16 +226,6 @@ export function requireAuthenticatedCustomer(req: Request, res: Response, next: 
     return;
   }
   (req as Request & { customerSession?: SessionPayload }).customerSession = session;
-  next();
-}
-
-export function requireAuthenticatedAdmin(req: Request, res: Response, next: NextFunction): void {
-  const session = extractAdminSessionFromRequest(req);
-  if (!session || session.role !== 'admin') {
-    res.status(401).json({ error: 'Store administrator authentication is required.' });
-    return;
-  }
-  (req as Request & { adminSession?: AdminSessionPayload }).adminSession = session;
   next();
 }
 

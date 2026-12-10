@@ -53,6 +53,13 @@ import { submitCheckoutOrder } from '../services/checkoutService';
 import { validateCouponCode } from '../services/couponService';
 import { getExchangeRates } from '../services/currencyService';
 import {
+  createShippingZone,
+  deleteShippingZone,
+  getShippingCountries,
+  getShippingZones,
+  updateShippingZone,
+} from '../services/shippingService';
+import {
   authenticateCustomer,
   getCustomerById,
   getCustomerWishlist,
@@ -791,6 +798,59 @@ export function createApiRouter(): express.Router {
       const rates = await getExchangeRates();
       res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=7200');
       res.json(rates);
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  // --- Shipping Countries & Zones (Public & Admin) ---
+  router.get('/shipping/countries', (_req, res) => {
+    try {
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.json({ countries: getShippingCountries() });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.get('/admin/shipping/zones', requireAuthenticatedAdmin, async (_req, res) => {
+    try {
+      const zones = await getShippingZones();
+      res.json({ zones, countries: getShippingCountries() });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.post('/admin/shipping/zones', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const name = sanitizePlainText(req.body?.name, 100);
+      if (!name) {
+        res.status(400).json({ error: 'Shipping zone name is required.' });
+        return;
+      }
+      const zones = await createShippingZone({ name, regions: req.body?.regions });
+      res.json({ success: true, zones });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.put('/admin/shipping/zones/:id', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const zoneId = Number(req.params.id);
+      const zones = await updateShippingZone(zoneId, req.body);
+      res.json({ success: true, zones });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.delete('/admin/shipping/zones/:id', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const zoneId = Number(req.params.id);
+      const zones = await deleteShippingZone(zoneId);
+      res.json({ success: true, zones });
     } catch (err) {
       sendError(res, err);
     }

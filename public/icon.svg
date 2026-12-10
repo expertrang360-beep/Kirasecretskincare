@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1C1917" />
+      <stop offset="100%" stop-color="#2A241F" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAD7C0" />
+      <stop offset="50%" stop-color="#C8A47E" />
+      <stop offset="100%" stop-color="#9E7852" />
+    </linearGradient>
+  </defs>
+  <!-- Background with subtle corner radius -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <!-- Safe Zone Inner Container (80% circle) -->
+  <g transform="translate(256, 256)">
+    <!-- Botanical Ring -->
+    <circle r="170" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity="0.4" stroke-dasharray="4 6" />
+    <!-- Outer Elegant Frame -->
+    <circle r="156" fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.85" />
+    
+    <!-- Botanical Leaf Motif at Top -->
+    <path d="M 0 -156 C -18 -130 -22 -110 0 -95 C 22 -110 18 -130 0 -156 Z" fill="url(#gold)" />
+    <path d="M 0 -148 L 0 -102" stroke="#1C1917" stroke-width="1.5" stroke-linecap="round" />
+
+    <!-- Serif Monogram "K" -->
+    <!-- Vertical stem -->
+    <path d="M -54 -75 L -34 -75 L -34 75 L -54 75" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="square" />
+    <!-- Upper arm -->
+    <path d="M -34 8 L 42 -72 L 58 -72" fill="none" stroke="url(#gold)" stroke-width="9.5" stroke-linecap="square" />
+    <!-- Lower leg with graceful sweep -->
+    <path d="M -16 -12 L 48 75 L 64 75" fill="none" stroke="url(#gold)" stroke-width="9.5" stroke-linecap="square" />
+    
+    <!-- Small Diamond Accent -->
+    <polygon points="0,118 6,124 0,130 -6,124" fill="url(#gold)" />
+    <!-- Subtitle: KIRA -->
+    <text x="0" y="105" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="20" letter-spacing="6" fill="url(#gold)">KIRA</text>
+  </g>
+</svg>

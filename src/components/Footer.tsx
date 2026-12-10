@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MessageCircle, Moon, Sun } from 'lucide-react';
 import { CurrencySwitcher } from './CurrencySwitcher';
+import { PWAInstallButton } from './PWAInstallButton';
 import { useStore } from '../context/StoreContext';
 import { apiRequest } from '../lib/apiClient';
 
@@ -271,6 +272,7 @@ export function Footer() {
         <div className="mt-12 pt-6 border-t border-[#E6DFD5] dark:border-[#302923] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#57534E] dark:text-[#B5ABA0]">
           <p>© {new Date().getFullYear()} Kira Secret Skincare. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-4">
+            <PWAInstallButton variant="button" />
             <CurrencySwitcher variant="compact" />
             <span aria-hidden="true">·</span>
             <button

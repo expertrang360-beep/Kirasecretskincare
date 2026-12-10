@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Heart, Menu, Moon, Search, ShoppingBag, Sun, User, X } from 'lucide-react';
 import { CurrencySwitcher } from './CurrencySwitcher';
+import { PWAInstallButton } from './PWAInstallButton';
 import { useStore } from '../context/StoreContext';
 
 export function Navbar() {
@@ -140,6 +141,7 @@ export function Navbar() {
 
           {/* Zone 3: Essential Commerce Actions */}
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <PWAInstallButton variant="compact" />
             <CurrencySwitcher variant="compact" />
 
             <button
@@ -363,6 +365,8 @@ export function Navbar() {
                 {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                 <span>{theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
               </button>
+
+              <PWAInstallButton variant="row" />
 
               <div className="pt-2">
                 <p className="text-[11px] uppercase tracking-wider text-[#57534E] dark:text-[#B5ABA0] mb-2 font-medium">

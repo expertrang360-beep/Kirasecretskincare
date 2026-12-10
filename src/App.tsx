@@ -7,6 +7,7 @@ import { lazy, Suspense } from 'react';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { HomePage } from './pages/HomePage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
@@ -56,6 +57,9 @@ const AdminPage = lazy(() =>
 );
 const WishlistPage = lazy(() =>
   import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
 
 function RouteLoadingFallback() {
@@ -128,22 +132,7 @@ function StorefrontRouter() {
   } else if (cleanPath === '/admin') {
     pageContent = <AdminPage />;
   } else {
-    pageContent = (
-      <div className="max-w-lg mx-auto px-4 py-24 text-center space-y-4">
-        <p className="text-xs uppercase tracking-wider text-[#7C5C3E] dark:text-[#C8A47E]">404</p>
-        <h1 className="font-display text-4xl text-[#1C1917] dark:text-[#F3EFE9]">Page Not Found</h1>
-        <p className="text-sm text-[#57534E] dark:text-[#B5ABA0]">
-          The page you requested could not be found. Browse our skincare collection instead.
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate('/shop')}
-          className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-sm rounded-md"
-        >
-          Explore Shop
-        </button>
-      </div>
-    );
+    pageContent = <NotFoundPage />;
   }
 
   return (
@@ -160,6 +149,7 @@ function StorefrontRouter() {
       </main>
       <Footer />
       <CartDrawer />
+      <OfflineIndicator />
 
       {toastMessage && (
         <div

@@ -194,8 +194,18 @@ export async function lookupGuestOrder(input: {
       if (String(data.billing?.email || '').trim().toLowerCase() === cleanEmail) {
         return mapOrder(data);
       }
-    } catch {
-      // Fall through to search by order number in case order number differs from ID
+      if (String(data.number || data.id) === cleanOrderNumber) {
+        throw new UpstreamApiError(
+          'No matching order was found for that order number and email address.',
+          404,
+          'ORDER_NOT_FOUND'
+        );
+      }
+    } catch (err) {
+      if (err instanceof UpstreamApiError && err.code === 'ORDER_NOT_FOUND') {
+        throw err;
+      }
+      // Fall through to search by order number if 404 (e.g. custom sequential order number)
     }
   }
 

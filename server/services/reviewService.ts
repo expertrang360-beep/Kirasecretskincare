@@ -57,6 +57,7 @@ export async function listReviews(productId?: number): Promise<ProductReview[]> 
   if (cached) return cached;
 
   let reviews: ProductReview[] = [];
+  let restSucceeded = false;
   if (isWooRestConfigured()) {
     try {
       const { data } = await wooRestRequest<WooRawReview[]>('products/reviews', {
@@ -67,12 +68,13 @@ export async function listReviews(productId?: number): Promise<ProductReview[]> 
         },
       });
       reviews = data.map(mapReview);
+      restSucceeded = true;
     } catch {
       // fall through to Store API public reviews
     }
   }
 
-  if (!reviews.length) {
+  if (!restSucceeded) {
     try {
       const { data } = await wooStoreApiRequest<WooRawReview[]>('products/reviews', {
         query: {

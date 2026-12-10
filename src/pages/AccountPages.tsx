@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Package, User } from 'lucide-react';
+import { ArrowLeft, Heart, LogOut, Package, Search, User } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { apiRequest } from '../lib/apiClient';
 import { formatDateShort, formatMoney, formatOrderStatus } from '../lib/format';
@@ -7,13 +7,15 @@ import { applyPageSeo } from '../lib/seo';
 import type { OrderRecord } from '../types/commerce';
 
 export function MyAccountPage() {
-  const { customer, authLoading, logoutCustomer, refreshSession, navigate, showToast } = useStore();
+  const { customer, authLoading, wishlistIds, logoutCustomer, refreshSession, navigate, showToast } =
+    useStore();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
   const [address1, setAddress1] = useState('');
   const [city, setCity] = useState('');
   const [stateName, setStateName] = useState('');
+  const [postcode, setPostcode] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -21,6 +23,7 @@ export function MyAccountPage() {
       title: 'My Account – Kira Secret Skincare',
       description: 'Manage your Kira Secret Skincare profile, addresses, and saved preferences.',
       canonicalPath: '/my-account',
+      noIndex: true,
     });
   }, []);
 
@@ -32,6 +35,7 @@ export function MyAccountPage() {
       setAddress1(customer.billing?.address_1 || '');
       setCity(customer.billing?.city || '');
       setStateName(customer.billing?.state || '');
+      setPostcode(customer.billing?.postcode || '');
     }
   }, [customer]);
 
@@ -82,6 +86,7 @@ export function MyAccountPage() {
             address_1: address1,
             city,
             state: stateName,
+            postcode,
           },
           shipping: {
             first_name: firstName,
@@ -89,6 +94,7 @@ export function MyAccountPage() {
             address_1: address1,
             city,
             state: stateName,
+            postcode,
           },
         },
       });
@@ -126,7 +132,7 @@ export function MyAccountPage() {
       </div>
 
       <div className="mt-8 grid grid-cols-1 md:grid-cols-12 gap-8">
-        <nav className="md:col-span-4 space-y-2">
+        <nav aria-label="Account navigation" className="md:col-span-4 space-y-2">
           <button
             type="button"
             onClick={() => navigate('/my-account')}
@@ -143,6 +149,25 @@ export function MyAccountPage() {
             <Package className="w-4 h-4" />
             <span>Order History</span>
           </button>
+          <button
+            type="button"
+            onClick={() => navigate('/wishlist')}
+            className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-white border border-[#E6DFD5] text-[#1C1917] rounded-md text-sm font-medium hover:bg-[#F3EFE9]"
+          >
+            <span className="flex items-center gap-3">
+              <Heart className="w-4 h-4" />
+              <span>Saved Wishlist</span>
+            </span>
+            <span className="text-xs text-[#57534E] tabular-nums">{wishlistIds.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/track-order')}
+            className="w-full flex items-center gap-3 px-4 py-3 bg-white border border-[#E6DFD5] text-[#1C1917] rounded-md text-sm font-medium hover:bg-[#F3EFE9]"
+          >
+            <Search className="w-4 h-4" />
+            <span>Track Order by Number</span>
+          </button>
         </nav>
 
         <form
@@ -152,8 +177,11 @@ export function MyAccountPage() {
           <h2 className="font-display text-2xl text-[#1C1917]">Billing &amp; Shipping Details</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#57534E] mb-1">First Name</label>
+              <label htmlFor="acc-first-name" className="block text-xs font-medium text-[#57534E] mb-1">
+                First Name
+              </label>
               <input
+                id="acc-first-name"
                 type="text"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
@@ -161,8 +189,11 @@ export function MyAccountPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#57534E] mb-1">Last Name</label>
+              <label htmlFor="acc-last-name" className="block text-xs font-medium text-[#57534E] mb-1">
+                Last Name
+              </label>
               <input
+                id="acc-last-name"
                 type="text"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
@@ -170,8 +201,11 @@ export function MyAccountPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#57534E] mb-1">Phone Number</label>
+              <label htmlFor="acc-phone" className="block text-xs font-medium text-[#57534E] mb-1">
+                Phone Number
+              </label>
               <input
+                id="acc-phone"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -179,8 +213,11 @@ export function MyAccountPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#57534E] mb-1">Street Address</label>
+              <label htmlFor="acc-address1" className="block text-xs font-medium text-[#57534E] mb-1">
+                Street Address
+              </label>
               <input
+                id="acc-address1"
                 type="text"
                 value={address1}
                 onChange={(e) => setAddress1(e.target.value)}
@@ -188,8 +225,11 @@ export function MyAccountPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#57534E] mb-1">City</label>
+              <label htmlFor="acc-city" className="block text-xs font-medium text-[#57534E] mb-1">
+                City
+              </label>
               <input
+                id="acc-city"
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
@@ -197,11 +237,26 @@ export function MyAccountPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#57534E] mb-1">State</label>
+              <label htmlFor="acc-state" className="block text-xs font-medium text-[#57534E] mb-1">
+                State
+              </label>
               <input
+                id="acc-state"
                 type="text"
                 value={stateName}
                 onChange={(e) => setStateName(e.target.value)}
+                className="w-full border border-[#E6DFD5] rounded-md px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="acc-postcode" className="block text-xs font-medium text-[#57534E] mb-1">
+                Postal Code
+              </label>
+              <input
+                id="acc-postcode"
+                type="text"
+                value={postcode}
+                onChange={(e) => setPostcode(e.target.value)}
                 className="w-full border border-[#E6DFD5] rounded-md px-3 py-2 text-sm"
               />
             </div>
@@ -210,7 +265,7 @@ export function MyAccountPage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-2.5 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A]"
+            className="px-6 py-2.5 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] disabled:opacity-60"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
@@ -231,19 +286,33 @@ export function OrderHistoryPage() {
       title: 'Order History – Kira Secret Skincare',
       description: 'View your past and current Kira Secret Skincare orders.',
       canonicalPath: '/my-account/orders',
+      noIndex: true,
     });
   }, []);
 
   useEffect(() => {
+    if (authLoading) return;
     if (!customer) {
       setLoading(false);
       return;
     }
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
     apiRequest<{ orders: OrderRecord[] }>('/api/account/orders')
-      .then((res) => setOrders(res.orders || []))
-      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load orders'))
-      .finally(() => setLoading(false));
-  }, [customer]);
+      .then((res) => {
+        if (!cancelled) setOrders(res.orders || []);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Unable to load orders');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [customer, authLoading]);
 
   if (authLoading || loading) {
     return <div className="max-w-4xl mx-auto px-4 py-16 text-sm text-[#57534E]">Loading orders...</div>;
@@ -279,7 +348,9 @@ export function OrderHistoryPage() {
       </div>
 
       {error ? (
-        <p className="mt-6 text-sm text-[#991B1B]">{error}</p>
+        <div role="alert" className="mt-6 bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm p-4 rounded-md">
+          {error}
+        </div>
       ) : orders.length === 0 ? (
         <div className="mt-10 bg-[#F3EFE9]/60 border border-[#E6DFD5] rounded-lg p-10 text-center">
           <p className="font-display text-2xl text-[#1C1917]">No orders found</p>
@@ -333,7 +404,7 @@ export function OrderHistoryPage() {
 }
 
 export function OrderDetailPage({ orderId }: { orderId: number }) {
-  const { customer, navigate } = useStore();
+  const { customer, authLoading, navigate } = useStore();
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -343,21 +414,35 @@ export function OrderDetailPage({ orderId }: { orderId: number }) {
       title: `Order #${orderId} – Kira Secret Skincare`,
       description: 'Order details and shipping summary.',
       canonicalPath: `/my-account/orders/${orderId}`,
+      noIndex: true,
     });
   }, [orderId]);
 
   useEffect(() => {
+    if (authLoading) return;
     if (!customer) {
       setLoading(false);
       return;
     }
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
     apiRequest<{ order: OrderRecord }>(`/api/account/orders/${orderId}`)
-      .then((res) => setOrder(res.order))
-      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load order'))
-      .finally(() => setLoading(false));
-  }, [orderId, customer]);
+      .then((res) => {
+        if (!cancelled) setOrder(res.order);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Unable to load order');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [orderId, customer, authLoading]);
 
-  if (loading) {
+  if (authLoading || loading) {
     return <div className="max-w-3xl mx-auto px-4 py-16 text-sm text-[#57534E]">Loading order details...</div>;
   }
 
@@ -379,6 +464,15 @@ export function OrderDetailPage({ orderId }: { orderId: number }) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <button
+        type="button"
+        onClick={() => navigate('/my-account/orders')}
+        className="inline-flex items-center gap-1.5 text-xs text-[#57534E] hover:text-[#1C1917]"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        <span>Back to Order History</span>
+      </button>
+
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6DFD5] pb-5">
         <div>
           <p className="text-xs uppercase tracking-wider text-[#57534E]">
@@ -386,18 +480,23 @@ export function OrderDetailPage({ orderId }: { orderId: number }) {
           </p>
           <h1 className="font-display text-4xl text-[#1C1917] tabular-nums">Order #{order.number}</h1>
         </div>
-        <span className="text-sm font-medium text-[#7C5C3E]">{formatOrderStatus(order.status)}</span>
+        <div className="text-right">
+          <span className="text-sm font-medium text-[#7C5C3E] block">{formatOrderStatus(order.status)}</span>
+          {order.payment_method_title && (
+            <span className="text-xs text-[#57534E]">{order.payment_method_title}</span>
+          )}
+        </div>
       </div>
 
       <div className="bg-white border border-[#E6DFD5] rounded-xl p-6 space-y-4">
         <h2 className="font-display text-2xl text-[#1C1917]">Items</h2>
         <div className="divide-y divide-[#E6DFD5] text-sm">
           {order.line_items.map((item) => (
-            <div key={item.id} className="py-3 flex justify-between">
+            <div key={item.id} className="py-3 flex justify-between gap-4">
               <span>
                 {item.name} × {item.quantity}
               </span>
-              <span className="tabular-nums font-medium">
+              <span className="tabular-nums font-medium shrink-0">
                 {formatMoney(item.total, order.currency_symbol, order.currency)}
               </span>
             </div>
@@ -411,6 +510,14 @@ export function OrderDetailPage({ orderId }: { orderId: number }) {
               {formatMoney(order.subtotal, order.currency_symbol, order.currency)}
             </span>
           </div>
+          {Number(order.discount_total) > 0 && (
+            <div className="flex justify-between text-[#7C5C3E]">
+              <span>Discount</span>
+              <span className="tabular-nums">
+                -{formatMoney(order.discount_total, order.currency_symbol, order.currency)}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between text-[#57534E]">
             <span>Shipping</span>
             <span className="tabular-nums">
@@ -503,15 +610,18 @@ export function TrackOrderPage() {
         className="bg-white border border-[#E6DFD5] rounded-xl p-6 sm:p-8 space-y-4"
       >
         {error && (
-          <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs p-3.5 rounded-md">
+          <div role="alert" className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs p-3.5 rounded-md">
             {error}
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#57534E] mb-1">Order Number *</label>
+            <label htmlFor="track-order-number" className="block text-xs font-medium text-[#57534E] mb-1">
+              Order Number *
+            </label>
             <input
+              id="track-order-number"
               type="text"
               required
               value={orderNumber}
@@ -521,8 +631,11 @@ export function TrackOrderPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#57534E] mb-1">Billing Email *</label>
+            <label htmlFor="track-order-email" className="block text-xs font-medium text-[#57534E] mb-1">
+              Billing Email *
+            </label>
             <input
+              id="track-order-email"
               type="email"
               required
               value={email}
@@ -536,7 +649,7 @@ export function TrackOrderPage() {
         <button
           type="submit"
           disabled={searching}
-          className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] transition-colors"
+          className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] transition-colors disabled:opacity-60"
         >
           {searching ? 'Checking Status...' : 'Check Order Status'}
         </button>

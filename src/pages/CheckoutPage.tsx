@@ -54,6 +54,7 @@ export function CheckoutPage({ verifyMode = false }: { verifyMode?: boolean }) {
       title: verifyMode ? 'Payment Verification – Kira Secret Skincare' : 'Checkout – Kira Secret Skincare',
       description: 'Complete your order securely with Kira Secret Skincare.',
       canonicalPath: verifyMode ? '/checkout/verify' : '/checkout',
+      noIndex: true,
     });
   }, [verifyMode]);
 

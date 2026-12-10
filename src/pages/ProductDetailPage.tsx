@@ -10,6 +10,7 @@ import type { Product, ProductReview } from '../types/commerce';
 
 export function ProductDetailPage({ slug }: { slug: string }) {
   const {
+    customer,
     navigate,
     addToCart,
     wishlistIds,
@@ -36,6 +37,16 @@ export function ProductDetailPage({ slug }: { slug: string }) {
   const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  const [reviewNotice, setReviewNotice] = useState<string | null>(null);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (customer) {
+      setReviewerName((v) => v || `${customer.first_name} ${customer.last_name}`.trim());
+      setReviewerEmail((v) => v || customer.email || '');
+    }
+  }, [customer]);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,7 +100,13 @@ export function ProductDetailPage({ slug }: { slug: string }) {
     if (!product || product.type !== 'variable' || !product.variations.length) return null;
     return (
       product.variations.find((v) =>
-        v.attributes.every((a) => selectedOptions[a.name] === a.option)
+        v.attributes.every((a) => {
+          const matchKey = Object.keys(selectedOptions).find(
+            (k) => k.toLowerCase() === a.name.toLowerCase()
+          );
+          if (!matchKey || !a.option) return true;
+          return selectedOptions[matchKey]?.toLowerCase() === a.option.toLowerCase();
+        })
       ) || product.variations[0]
     );
   }, [product, selectedOptions]);
@@ -111,6 +128,18 @@ export function ProductDetailPage({ slug }: { slug: string }) {
     const idx = galleryImages.findIndex((img) => img.src === activeVariation.image?.src);
     if (idx >= 0) setActiveImageIdx(idx);
   }, [activeVariation, galleryImages]);
+
+  const descriptionParagraphs = useMemo(() => {
+    if (!product) return [];
+    const raw = product.description || product.short_description || '';
+    if (!raw.trim()) return [];
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    const blocks = (doc.body.textContent || '')
+      .split(/\n{2,}|(?:\r?\n)/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    return blocks.length ? blocks : [product.short_description].filter(Boolean);
+  }, [product]);
 
   if (loading) {
     return (
@@ -166,6 +195,8 @@ export function ProductDetailPage({ slug }: { slug: string }) {
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingReview(true);
+    setReviewNotice(null);
+    setReviewError(null);
     try {
       const res = await apiRequest<{ review: ProductReview; message: string }>('/api/reviews', {
         method: 'POST',
@@ -177,16 +208,21 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           rating,
         },
       });
-      setReviewerName('');
-      setReviewerEmail('');
+      if (!customer) {
+        setReviewerName('');
+        setReviewerEmail('');
+      }
       setReviewText('');
       setRating(5);
+      setReviewNotice(res.message);
       showToast(res.message);
       if (res.review.status === 'approved') {
         setReviews((prev) => [res.review, ...prev]);
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to submit review');
+      const msg = err instanceof Error ? err.message : 'Unable to submit review';
+      setReviewError(msg);
+      showToast(msg);
     } finally {
       setSubmittingReview(false);
     }
@@ -438,10 +474,11 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#1C1917]">
                   Description
                 </h2>
-                <div
-                  className="mt-2 text-[#57534E] leading-relaxed prose prose-sm max-w-none"
-                  dangerouslySetInnerHTML={{ __html: product.description }}
-                />
+                <div className="mt-2 space-y-2.5 text-[#57534E] leading-relaxed">
+                  {descriptionParagraphs.map((para, i) => (
+                    <p key={i}>{para}</p>
+                  ))}
+                </div>
               </div>
 
               {product.attributes.filter((a) => a.visible && !a.variation && a.options.length > 0).length > 0 && (
@@ -544,15 +581,26 @@ export function ProductDetailPage({ slug }: { slug: string }) {
               className="bg-[#F3EFE9]/70 border border-[#E6DFD5] rounded-lg p-6 space-y-4"
             >
               <h3 className="font-display text-2xl text-[#1C1917]">Write a Review</h3>
+              {reviewNotice && (
+                <div role="status" className="bg-white border border-[#E6DFD5] text-[#1C1917] text-xs p-3 rounded-md">
+                  {reviewNotice}
+                </div>
+              )}
+              {reviewError && (
+                <div role="alert" className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs p-3 rounded-md">
+                  {reviewError}
+                </div>
+              )}
               <div className="space-y-1">
-                <label className="block text-xs font-medium text-[#57534E]">Rating</label>
-                <div className="flex items-center gap-1">
+                <span className="block text-xs font-medium text-[#57534E]">Rating</span>
+                <div className="flex items-center gap-1" role="radiogroup" aria-label="Star rating">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
                       key={n}
                       type="button"
                       onClick={() => setRating(n)}
                       aria-label={`Rate ${n} stars`}
+                      aria-pressed={rating === n}
                       className="p-1 text-[#7C5C3E]"
                     >
                       <Star className="w-5 h-5" fill={n <= rating ? 'currentColor' : 'none'} />
@@ -562,37 +610,55 @@ export function ProductDetailPage({ slug }: { slug: string }) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  required
-                  value={reviewerName}
-                  onChange={(e) => setReviewerName(e.target.value)}
-                  placeholder="Your name"
-                  className="bg-white border border-[#E6DFD5] rounded-md px-3 py-2 text-sm text-[#1C1917]"
-                />
-                <input
-                  type="email"
-                  required
-                  value={reviewerEmail}
-                  onChange={(e) => setReviewerEmail(e.target.value)}
-                  placeholder="Your email"
-                  className="bg-white border border-[#E6DFD5] rounded-md px-3 py-2 text-sm text-[#1C1917]"
-                />
+                <div>
+                  <label htmlFor="review-name" className="sr-only">
+                    Your name
+                  </label>
+                  <input
+                    id="review-name"
+                    type="text"
+                    required
+                    value={reviewerName}
+                    onChange={(e) => setReviewerName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full bg-white border border-[#E6DFD5] rounded-md px-3 py-2 text-sm text-[#1C1917]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="review-email" className="sr-only">
+                    Your email
+                  </label>
+                  <input
+                    id="review-email"
+                    type="email"
+                    required
+                    value={reviewerEmail}
+                    onChange={(e) => setReviewerEmail(e.target.value)}
+                    placeholder="Your email"
+                    className="w-full bg-white border border-[#E6DFD5] rounded-md px-3 py-2 text-sm text-[#1C1917]"
+                  />
+                </div>
               </div>
 
-              <textarea
-                required
-                rows={4}
-                value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
-                placeholder="Share your thoughts on texture, hydration, and results..."
-                className="w-full bg-white border border-[#E6DFD5] rounded-md px-3 py-2 text-sm text-[#1C1917]"
-              />
+              <div>
+                <label htmlFor="review-text" className="sr-only">
+                  Your review
+                </label>
+                <textarea
+                  id="review-text"
+                  required
+                  rows={4}
+                  value={reviewText}
+                  onChange={(e) => setReviewText(e.target.value)}
+                  placeholder="Share your thoughts on texture, hydration, and results..."
+                  className="w-full bg-white border border-[#E6DFD5] rounded-md px-3 py-2 text-sm text-[#1C1917]"
+                />
+              </div>
 
               <button
                 type="submit"
                 disabled={submittingReview}
-                className="w-full py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] transition-colors"
+                className="w-full py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] transition-colors disabled:opacity-60"
               >
                 {submittingReview ? 'Submitting...' : 'Submit Review'}
               </button>

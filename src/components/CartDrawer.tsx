@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatMoney } from '../lib/format';
@@ -18,6 +18,15 @@ export function CartDrawer() {
 
   const [couponInput, setCouponInput] = useState('');
   const [couponBusy, setCouponBusy] = useState(false);
+
+  useEffect(() => {
+    if (!cartDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCartDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cartDrawerOpen, setCartDrawerOpen]);
 
   if (!cartDrawerOpen) return null;
 
@@ -43,10 +52,13 @@ export function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
+        aria-hidden="true"
         className="fixed inset-0 bg-[#1C1917]/40 backdrop-blur-xs"
         onClick={() => setCartDrawerOpen(false)}
       />
       <aside
+        role="dialog"
+        aria-modal="true"
         aria-label="Shopping bag"
         className="relative w-full max-w-md bg-[#FAF8F5] h-full flex flex-col justify-between shadow-2xl border-l border-[#E6DFD5]"
       >

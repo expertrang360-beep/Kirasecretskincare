@@ -21,6 +21,7 @@ export function IntegrationSetupPage() {
       title: 'WooCommerce & Nomba Integration Setup – Kira Secret Skincare',
       description: 'Server-side WooCommerce, WordPress Auth, Nomba Gateway, and Vercel deployment configuration status.',
       canonicalPath: '/integration-setup',
+      noIndex: true,
     });
     loadHealth();
   }, []);

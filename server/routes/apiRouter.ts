@@ -1,4 +1,4 @@
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import {
   getServerConfig,
   isDevFixtureMode,
@@ -252,8 +252,8 @@ export function createApiRouter(): express.Router {
         return;
       }
       const [related, reviews] = await Promise.all([
-        getRelatedProducts(product),
-        listReviews(product.id),
+        getRelatedProducts(product).catch(() => []),
+        product.rating_count > 0 ? listReviews(product.id).catch(() => []) : Promise.resolve([]),
       ]);
       res.json({ product, related, reviews });
     } catch (err) {
@@ -680,6 +680,7 @@ export function createApiRouter(): express.Router {
   });
 
   router.get('/seo/robots', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
     const cfg = getServerConfig();
     const baseUrl = cfg.siteUrl || 'https://kirasecretskincare1.com';
     res.type('text/plain').send(
@@ -690,12 +691,16 @@ export function createApiRouter(): express.Router {
         'Disallow: /cart',
         'Disallow: /checkout',
         'Disallow: /my-account',
+        'Disallow: /wishlist',
+        'Disallow: /login',
+        'Disallow: /register',
         `Sitemap: ${baseUrl}/sitemap.xml`,
       ].join('\n')
     );
   });
 
   router.get('/seo/sitemap', async (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
     const cfg = getServerConfig();
     const baseUrl = cfg.siteUrl || 'https://kirasecretskincare1.com';
     const staticRoutes = [
@@ -704,6 +709,7 @@ export function createApiRouter(): express.Router {
       '/about',
       '/contact',
       '/faq',
+      '/track-order',
       '/shipping-delivery',
       '/returns-refunds',
       '/privacy-policy',
@@ -731,6 +737,21 @@ export function createApiRouter(): express.Router {
     res.type('application/xml').send(
       `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
     );
+  });
+
+  router.use((_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.', code: 'NOT_FOUND' });
+  });
+
+  router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const status = (err as { status?: number; statusCode?: number })?.status ||
+      (err as { statusCode?: number })?.statusCode ||
+      500;
+    if (status === 400 || err instanceof SyntaxError) {
+      res.status(400).json({ error: 'Invalid JSON request payload.', code: 'BAD_REQUEST' });
+      return;
+    }
+    res.status(status).json({ error: 'An unexpected storefront error occurred.', code: 'SERVER_ERROR' });
   });
 
   return router;

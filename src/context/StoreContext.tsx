@@ -129,6 +129,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const syncAccountWishlist = useCallback(async () => {
+    const guestList = readGuestWishlist();
+    const wl = await apiRequest<{ productIds: number[] }>('/api/account/wishlist').catch(() => ({
+      productIds: [] as number[],
+    }));
+    const remoteList = wl.productIds || [];
+    const merged = Array.from(new Set([...guestList, ...remoteList]));
+    setWishlistIds(merged);
+    if (merged.length > remoteList.length) {
+      await apiRequest('/api/account/wishlist', {
+        method: 'PUT',
+        body: { productIds: merged },
+      }).catch(() => null);
+    }
+  }, []);
+
   const refreshSession = useCallback(async () => {
     setAuthLoading(true);
     try {
@@ -137,18 +153,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       );
       setCustomer(res.authenticated ? res.customer : null);
       if (res.authenticated) {
-        const wl = await apiRequest<{ productIds: number[] }>('/api/account/wishlist').catch(() => ({
-          productIds: [],
-        }));
-        const merged = Array.from(new Set([...readGuestWishlist(), ...(wl.productIds || [])]));
-        setWishlistIds(merged);
+        await syncAccountWishlist();
       }
     } catch {
       setCustomer(null);
     } finally {
       setAuthLoading(false);
     }
-  }, []);
+  }, [syncAccountWishlist]);
 
   useEffect(() => {
     refreshCart();
@@ -281,9 +293,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       );
       setInMemorySessionToken(res.sessionToken);
       setCustomer(res.customer);
-      showToast(`Welcome back, ${res.customer.first_name}`);
+      await syncAccountWishlist();
+      showToast(`Welcome back, ${res.customer.first_name || res.customer.username}`);
     },
-    [showToast]
+    [showToast, syncAccountWishlist]
   );
 
   const registerCustomerAccount = useCallback(
@@ -297,9 +310,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       );
       setInMemorySessionToken(res.sessionToken);
       setCustomer(res.customer);
+      await syncAccountWishlist();
       showToast(`Account created for ${res.customer.first_name}`);
     },
-    [showToast]
+    [showToast, syncAccountWishlist]
   );
 
   const logoutCustomer = useCallback(async () => {

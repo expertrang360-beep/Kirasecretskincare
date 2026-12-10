@@ -415,6 +415,13 @@ export async function listProducts(params: ProductQueryParams = {}): Promise<Pro
         };
       }
 
+      for (const p of result.products) {
+        catalogCache.set(`products:id:${p.id}`, p, 1000 * 60 * 10);
+        if (p.type !== 'variable') {
+          catalogCache.set(`products:slug:${p.slug}`, p, 1000 * 60 * 10);
+        }
+      }
+
       catalogCache.set(cacheKey, result, 1000 * 60 * 10);
       return result;
     } finally {
@@ -512,15 +519,39 @@ export async function getRelatedProducts(product: Product): Promise<Product[]> {
     return DEV_PRODUCTS.filter((p) => product.related_ids.includes(p.id)).slice(0, 3);
   }
 
-  if (isWooRestConfigured() && product.related_ids.length) {
+  const cacheKey = `products:related:${product.id}`;
+  const cached = catalogCache.get<Product[]>(cacheKey);
+  if (cached) return cached;
+
+  const targetIds = product.related_ids.slice(0, 4);
+  if (targetIds.length) {
+    const cachedMatches = targetIds
+      .map((id) => catalogCache.get<Product>(`products:id:${id}`))
+      .filter((p): p is Product => Boolean(p));
+    if (cachedMatches.length >= Math.min(3, targetIds.length)) {
+      const sliced = cachedMatches.slice(0, 3);
+      catalogCache.set(cacheKey, sliced, 1000 * 60 * 15);
+      return sliced;
+    }
+  }
+
+  if (isWooRestConfigured() && targetIds.length) {
     try {
       const { data } = await wooRestRequest<WooRawProduct[]>('products', {
         query: {
-          include: product.related_ids.slice(0, 4).join(','),
+          include: targetIds.join(','),
           status: 'publish',
         },
       });
-      return data.map(mapWooProduct);
+      const mapped = data.map(mapWooProduct);
+      for (const p of mapped) {
+        catalogCache.set(`products:id:${p.id}`, p, 1000 * 60 * 10);
+        if (p.type !== 'variable') {
+          catalogCache.set(`products:slug:${p.slug}`, p, 1000 * 60 * 10);
+        }
+      }
+      catalogCache.set(cacheKey, mapped, 1000 * 60 * 15);
+      return mapped;
     } catch {
       // fallback below
     }
@@ -529,7 +560,9 @@ export async function getRelatedProducts(product: Product): Promise<Product[]> {
   const categorySlug = product.categories[0]?.slug;
   if (!categorySlug) return [];
   const res = await listProducts({ category: categorySlug, perPage: 4 });
-  return res.products.filter((p) => p.id !== product.id).slice(0, 3);
+  const related = res.products.filter((p) => p.id !== product.id).slice(0, 3);
+  catalogCache.set(cacheKey, related, 1000 * 60 * 15);
+  return related;
 }
 
 export async function getProductsByIds(rawIds: number[]): Promise<Product[]> {

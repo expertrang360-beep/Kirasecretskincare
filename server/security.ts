@@ -33,15 +33,15 @@ export function sanitizeEmail(input: unknown): string {
 
 export function sanitizeHtmlContent(rawHtml: unknown): string {
   if (typeof rawHtml !== 'string') return '';
-  // Remove dangerous tags, attributes, and scriptable URL schemes while preserving safe prose formatting
+  // Remove dangerous tags, event handlers, inline styles, and scriptable URL schemes
   return rawHtml
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, '')
     .replace(/<(iframe|object|embed|form|input|button|svg|math|base|meta|link)[^>]*>[\s\S]*?<\/\1>/gi, '')
-    .replace(/<(iframe|object|embed|input|base|meta|link)[^>]*\/?>/gi, '')
+    .replace(/<(iframe|object|embed|form|input|button|svg|math|base|meta|link)[^>]*\/?>/gi, '')
     .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/\s(srcdoc|formaction)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/(href|src)\s*=\s*["']\s*(javascript:|data:|vbscript:)[^"']*["']/gi, '$1="#"')
+    .replace(/\s(srcdoc|formaction|style)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src)\s*=\s*["']?\s*(javascript:|data:|vbscript:)[^"'\s>]*/gi, '$1="#"')
     .trim();
 }
 
@@ -246,6 +246,13 @@ export function createRateLimiter(options: { windowMs: number; max: number; mess
       'unknown';
     const key = `${req.path}:${ip}`;
     const now = Date.now();
+
+    if (buckets.size > 5000) {
+      for (const [k, entry] of buckets.entries()) {
+        if (entry.resetAt <= now) buckets.delete(k);
+      }
+    }
+
     const bucket = buckets.get(key);
 
     if (!bucket || bucket.resetAt <= now) {

@@ -18,7 +18,7 @@ export function HomePage() {
   useEffect(() => {
     const siteUrl = (import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin;
     applyPageSeo({
-      title: 'Kira Secret Skincare – Botanical & Clinical Luxury Formulations',
+      title: 'Kira Secret Skincare – Botanical & Clinical Care',
       description:
         'Explore Kira Secret Skincare. Refined botanical serums, ceramide barrier creams, and gentle cleansers crafted for radiant, resilient skin.',
       canonicalPath: '/',

@@ -66,6 +66,8 @@ function mapWooCustomer(raw: WooRawCustomer): CustomerProfile {
   };
 }
 
+let wpJwtEndpointUnavailable = false;
+
 export async function authenticateCustomer(input: {
   emailOrUsername: string;
   password: string;
@@ -100,32 +102,70 @@ export async function authenticateCustomer(input: {
   }
 
   const cfg = getServerConfig();
-  // Verify credentials against WordPress JWT Authentication plugin endpoint if configured
-  const jwtUrl = cfg.wordpress.jwtEndpoint || `${cfg.woo.storeUrl}/wp-json/jwt-auth/v1/token`;
-  const wpAuthResp = await fetchWithTimeout(jwtUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ username: identifier, password }),
-  });
+  // Verify credentials against WordPress JWT Authentication plugin if available,
+  // or fall back to standard WordPress wp-login.php verification so existing WP/Woo users work without extra plugins.
+  let lookupIdentifier = identifier;
+  let useWpLoginFallback = wpJwtEndpointUnavailable && !cfg.wordpress.jwtEndpoint;
 
-  if (!wpAuthResp.ok) {
-    if (wpAuthResp.status === 404) {
-      throw new UpstreamApiError(
-        'WordPress JWT Authentication endpoint (/wp-json/jwt-auth/v1/token) is not enabled on the WordPress server. Please enable JWT Authentication or configure WORDPRESS_JWT_ENDPOINT.',
-        503,
-        'WP_AUTH_BRIDGE_MISSING'
-      );
+  if (!useWpLoginFallback) {
+    const jwtUrl = cfg.wordpress.jwtEndpoint || `${cfg.woo.storeUrl}/wp-json/jwt-auth/v1/token`;
+    const wpAuthResp = await fetchWithTimeout(jwtUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ username: identifier, password }),
+    });
+
+    if (wpAuthResp.ok) {
+      const authData = (await wpAuthResp.json()) as {
+        user_email?: string;
+      };
+      lookupIdentifier = sanitizeEmail(authData.user_email || identifier) || identifier;
+    } else if (wpAuthResp.status === 404 && !cfg.wordpress.jwtEndpoint) {
+      wpJwtEndpointUnavailable = true;
+      useWpLoginFallback = true;
+    } else {
+      throw new UpstreamApiError('Invalid email or password.', 401, 'AUTH_FAILED');
     }
-    throw new UpstreamApiError('Invalid email or password.', 401, 'AUTH_FAILED');
   }
 
-  const authData = (await wpAuthResp.json()) as {
-    user_email?: string;
-    user_nicename?: string;
-    user_display_name?: string;
-  };
-  const lookupEmail = sanitizeEmail(authData.user_email || identifier);
-  const customer = await findWooCustomerByEmail(lookupEmail);
+  if (useWpLoginFallback) {
+    const wpLoginResp = await fetchWithTimeout(`${cfg.woo.storeUrl}/wp-login.php`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'text/html,application/xhtml+xml',
+        Cookie: 'wordpress_test_cookie=WP%20Cookie%20check',
+      },
+      body: new URLSearchParams({
+        log: identifier,
+        pwd: password,
+        'wp-submit': 'Log In',
+        testcookie: '1',
+        redirect_to: `${cfg.woo.storeUrl}/my-account/`,
+      }).toString(),
+    });
+
+    const setCookieHeader = wpLoginResp.headers.get('set-cookie') || '';
+    const hasLoggedInCookie = /wordpress_logged_in_/i.test(setCookieHeader);
+    if (wpLoginResp.status !== 302 || !hasLoggedInCookie) {
+      throw new UpstreamApiError('Invalid email/username or password.', 401, 'AUTH_FAILED');
+    }
+  }
+
+  let customer: CustomerProfile | null = null;
+  if (lookupIdentifier.includes('@')) {
+    customer = await findWooCustomerByEmail(lookupIdentifier);
+  } else {
+    const { data } = await wooRestRequest<WooRawCustomer[]>('customers', {
+      query: { search: lookupIdentifier, role: 'all', per_page: 20 },
+    });
+    const matched = data.find(
+      (c) => c.username.toLowerCase() === lookupIdentifier || c.email.toLowerCase() === lookupIdentifier
+    );
+    customer = matched ? mapWooCustomer(matched) : null;
+  }
+
   if (!customer) {
     throw new UpstreamApiError('Customer profile could not be resolved in WooCommerce.', 404, 'CUSTOMER_NOT_FOUND');
   }

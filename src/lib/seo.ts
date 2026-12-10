@@ -6,6 +6,7 @@ export interface SeoConfig {
   canonicalPath?: string;
   ogType?: 'website' | 'product';
   image?: string;
+  noIndex?: boolean;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -19,6 +20,11 @@ function setMetaTag(attr: 'name' | 'property', key: string, content: string): vo
   el.setAttribute('content', content);
 }
 
+function removeMetaTag(attr: 'name' | 'property', key: string): void {
+  const el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (el) el.remove();
+}
+
 export function applyPageSeo(config: SeoConfig): void {
   const siteBase = (import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin;
   const cleanPath = config.canonicalPath || window.location.pathname;
@@ -26,6 +32,7 @@ export function applyPageSeo(config: SeoConfig): void {
 
   document.title = config.title;
   setMetaTag('name', 'description', config.description);
+  setMetaTag('name', 'robots', config.noIndex ? 'noindex, nofollow' : 'index, follow');
   setMetaTag('property', 'og:title', config.title);
   setMetaTag('property', 'og:description', config.description);
   setMetaTag('property', 'og:type', config.ogType || 'website');
@@ -36,6 +43,10 @@ export function applyPageSeo(config: SeoConfig): void {
   if (config.image) {
     const absImg = config.image.startsWith('http') ? config.image : `${window.location.origin}${config.image}`;
     setMetaTag('property', 'og:image', absImg);
+    setMetaTag('name', 'twitter:image', absImg);
+  } else {
+    removeMetaTag('property', 'og:image');
+    removeMetaTag('name', 'twitter:image');
   }
 
   let linkEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;

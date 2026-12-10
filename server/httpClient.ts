@@ -189,6 +189,7 @@ export async function fetchWithTimeout(
     const resp = await fetch(url, {
       ...init,
       headers,
+      redirect: init.redirect || 'follow',
       signal: controller.signal,
     });
     return {
@@ -207,6 +208,8 @@ export async function fetchWithTimeout(
     clearTimeout(timer);
   }
 }
+
+let preferWooQueryAuth = false;
 
 export async function wooRestRequest<T>(
   endpoint: string,
@@ -242,11 +245,12 @@ export async function wooRestRequest<T>(
     return url.toString();
   };
 
+  const useQueryFirst = preferWooQueryAuth && cfg.woo.storeUrl.startsWith('https://');
   const auth = Buffer.from(`${cfg.woo.consumerKey}:${cfg.woo.consumerSecret}`).toString('base64');
-  let response = await fetchWithTimeout(buildUrl(false), {
+  let response = await fetchWithTimeout(buildUrl(useQueryFirst), {
     method: options.method || 'GET',
     headers: {
-      Authorization: `Basic ${auth}`,
+      ...(useQueryFirst ? {} : { Authorization: `Basic ${auth}` }),
       'Content-Type': 'application/json',
       Accept: 'application/json',
       'User-Agent': 'WooCommerce-Storefront/1.0',
@@ -255,7 +259,7 @@ export async function wooRestRequest<T>(
   });
 
   // Fallback for LiteSpeed/FastCGI hosts that strip Authorization headers on HTTPS
-  if (response.status === 401 && cfg.woo.storeUrl.startsWith('https://')) {
+  if (!useQueryFirst && response.status === 401 && cfg.woo.storeUrl.startsWith('https://')) {
     response = await fetchWithTimeout(buildUrl(true), {
       method: options.method || 'GET',
       headers: {
@@ -265,6 +269,9 @@ export async function wooRestRequest<T>(
       },
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
+    if (response.ok) {
+      preferWooQueryAuth = true;
+    }
   }
 
   if (!response.ok) {
@@ -272,7 +279,12 @@ export async function wooRestRequest<T>(
     try {
       const errJson = (await response.json()) as { message?: string; code?: string };
       if (errJson?.message) {
-        message = errJson.message.replace(/<[^>]+>/g, '');
+        message = errJson.message
+          .replace(/<[^>]+>/g, '')
+          .replace(/&amp;/g, '&')
+          .replace(/&quot;/g, '"')
+          .replace(/&#039;|&rsquo;|&#8217;/g, "'")
+          .trim();
       }
     } catch {
       // ignore json parse failure
@@ -362,7 +374,12 @@ export async function wooStoreApiRequest<T>(
     try {
       const errJson = (await response.json()) as { message?: string };
       if (errJson?.message) {
-        message = errJson.message.replace(/<[^>]+>/g, '');
+        message = errJson.message
+          .replace(/<[^>]+>/g, '')
+          .replace(/&amp;/g, '&')
+          .replace(/&quot;/g, '"')
+          .replace(/&#039;|&rsquo;|&#8217;/g, "'")
+          .trim();
       }
     } catch {
       // ignore

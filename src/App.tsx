@@ -3,25 +3,67 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { lazy, Suspense } from 'react';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { StoreProvider, useStore } from './context/StoreContext';
-import {
-  MyAccountPage,
-  OrderDetailPage,
-  OrderHistoryPage,
-  TrackOrderPage,
-} from './pages/AccountPages';
-import { LoginPage, RegisterPage } from './pages/AuthPages';
-import { AboutPage, ContactPage, FaqPage, PolicyPage } from './pages/BrandPages';
-import { CartPage } from './pages/CartPage';
-import { CheckoutPage } from './pages/CheckoutPage';
 import { HomePage } from './pages/HomePage';
-import { IntegrationSetupPage } from './pages/IntegrationSetupPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { ShopPage } from './pages/ShopPage';
-import { WishlistPage } from './pages/WishlistPage';
+
+const MyAccountPage = lazy(() =>
+  import('./pages/AccountPages').then((m) => ({ default: m.MyAccountPage }))
+);
+const OrderDetailPage = lazy(() =>
+  import('./pages/AccountPages').then((m) => ({ default: m.OrderDetailPage }))
+);
+const OrderHistoryPage = lazy(() =>
+  import('./pages/AccountPages').then((m) => ({ default: m.OrderHistoryPage }))
+);
+const TrackOrderPage = lazy(() =>
+  import('./pages/AccountPages').then((m) => ({ default: m.TrackOrderPage }))
+);
+const LoginPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.LoginPage }))
+);
+const RegisterPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.RegisterPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/BrandPages').then((m) => ({ default: m.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/BrandPages').then((m) => ({ default: m.ContactPage }))
+);
+const FaqPage = lazy(() =>
+  import('./pages/BrandPages').then((m) => ({ default: m.FaqPage }))
+);
+const PolicyPage = lazy(() =>
+  import('./pages/BrandPages').then((m) => ({ default: m.PolicyPage }))
+);
+const CartPage = lazy(() =>
+  import('./pages/CartPage').then((m) => ({ default: m.CartPage }))
+);
+const CheckoutPage = lazy(() =>
+  import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const IntegrationSetupPage = lazy(() =>
+  import('./pages/IntegrationSetupPage').then((m) => ({ default: m.IntegrationSetupPage }))
+);
+const WishlistPage = lazy(() =>
+  import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-4 animate-pulse">
+      <div className="h-7 w-48 bg-[#F3EFE9] rounded" />
+      <div className="h-4 w-80 bg-[#F3EFE9] rounded" />
+      <div className="h-48 w-full bg-[#F3EFE9] rounded-xl" />
+    </div>
+  );
+}
 
 function StorefrontRouter() {
   const { currentPath, navigate, toastMessage } = useStore();
@@ -101,8 +143,16 @@ function StorefrontRouter() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1C1917]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#1C1917] focus:text-[#FAF8F5] focus:text-xs focus:font-medium focus:rounded-md"
+      >
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="flex-1">{pageContent}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        <Suspense fallback={<RouteLoadingFallback />}>{pageContent}</Suspense>
+      </main>
       <Footer />
       <CartDrawer />
 

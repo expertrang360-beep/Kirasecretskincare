@@ -16,6 +16,7 @@ export function WishlistPage() {
       title: 'Wishlist & Formula Comparison – Kira Secret Skincare',
       description: 'Review your saved Kira Secret Skincare wishlist and compare formulations side by side.',
       canonicalPath: '/wishlist',
+      noIndex: true,
     });
   }, []);
 

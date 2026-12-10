@@ -27,6 +27,7 @@ export function CartPage() {
       title: 'Shopping Bag – Kira Secret Skincare',
       description: 'Review your Kira Secret Skincare shopping bag, apply coupons, and proceed to checkout.',
       canonicalPath: '/cart',
+      noIndex: true,
     });
   }, []);
 

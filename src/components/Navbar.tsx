@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
@@ -18,6 +18,18 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    if (!mobileMenuOpen && !searchOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen, searchOpen]);
 
   const handleLink = (e: React.MouseEvent, to: string) => {
     e.preventDefault();
@@ -129,6 +141,7 @@ export function Navbar() {
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label="Search products"
+              aria-expanded={searchOpen}
               className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#1C1917] hover:bg-[#F3EFE9] rounded-md transition-colors"
             >
               <Search className="w-[18px] h-[18px]" strokeWidth={1.6} />
@@ -172,7 +185,11 @@ export function Navbar() {
           <div className="border-t border-[#E6DFD5] bg-[#FAF8F5] px-4 sm:px-6 lg:px-8 py-3">
             <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto flex items-center gap-3">
               <Search className="w-4 h-4 text-[#57534E] shrink-0" />
+              <label htmlFor="header-product-search" className="sr-only">
+                Search products
+              </label>
               <input
+                id="header-product-search"
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -203,10 +220,16 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
+            aria-hidden="true"
             className="fixed inset-0 bg-[#1C1917]/40 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-[86vw] max-w-[340px] bg-[#FAF8F5] h-full flex flex-col justify-between p-6 overflow-y-auto shadow-xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="relative w-[86vw] max-w-[340px] bg-[#FAF8F5] h-full flex flex-col justify-between p-6 overflow-y-auto shadow-xl"
+          >
             <div>
               <div className="flex items-center justify-between pb-5 border-b border-[#E6DFD5]">
                 <span className="font-display text-2xl text-[#1C1917]">Kira Secret</span>
@@ -222,7 +245,11 @@ export function Navbar() {
 
               <form onSubmit={handleSearchSubmit} className="mt-5 flex items-center border border-[#E6DFD5] bg-white rounded-md px-3">
                 <Search className="w-4 h-4 text-[#57534E] shrink-0" />
+                <label htmlFor="mobile-product-search" className="sr-only">
+                  Search skincare
+                </label>
                 <input
+                  id="mobile-product-search"
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -263,6 +290,13 @@ export function Navbar() {
                     className="block py-2.5 text-sm text-[#1C1917]"
                   >
                     FAQ
+                  </a>
+                  <a
+                    href="/track-order"
+                    onClick={(e) => handleLink(e, '/track-order')}
+                    className="block py-2.5 text-sm text-[#1C1917]"
+                  >
+                    Track Your Order
                   </a>
                   <a
                     href="/contact"

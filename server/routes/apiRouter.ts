@@ -7,11 +7,14 @@ import {
 } from '../config';
 import { fetchWithTimeout, UpstreamApiError } from '../httpClient';
 import {
+  ADMIN_SESSION_COOKIE_NAME,
   CART_COOKIE_NAME,
   clearHttpOnlyCookie,
   createRateLimiter,
+  extractAdminSessionFromRequest,
   extractSessionFromRequest,
   parseCookies,
+  requireAuthenticatedAdmin,
   requireAuthenticatedCustomer,
   requireCsrfProtection,
   sanitizeEmail,
@@ -20,6 +23,22 @@ import {
   setHttpOnlyCookie,
   type SessionPayload,
 } from '../security';
+import {
+  authenticateAdmin,
+  claimAdminPasscode,
+  clearStorefrontCatalogCache,
+  createAdminCoupon,
+  deleteAdminCoupon,
+  getAdminAuthStatus,
+  getAdminOverview,
+  listAdminCoupons,
+  listAdminOrders,
+  listAdminProducts,
+  listAdminReviews,
+  updateAdminOrderStatus,
+  updateAdminProduct,
+  updateAdminReviewStatus,
+} from '../services/adminService';
 import {
   addCartItem,
   applyCouponToCart,
@@ -32,6 +51,7 @@ import {
 import { getCategoryBySlug, listCategories } from '../services/categoryService';
 import { submitCheckoutOrder } from '../services/checkoutService';
 import { validateCouponCode } from '../services/couponService';
+import { getExchangeRates } from '../services/currencyService';
 import {
   authenticateCustomer,
   getCustomerById,
@@ -617,6 +637,165 @@ export function createApiRouter(): express.Router {
     }
   });
 
+  // --- Store Admin Authentication & Live Store Management ---
+  router.get('/admin/session', (req, res) => {
+    const adminSession = extractAdminSessionFromRequest(req);
+    res.json(getAdminAuthStatus(Boolean(adminSession)));
+  });
+
+  router.post('/admin/claim', authRateLimit, (req, res) => {
+    try {
+      const { passcode } = req.body as { passcode?: string };
+      const { sessionToken } = claimAdminPasscode(passcode || '');
+      setHttpOnlyCookie(res, req, ADMIN_SESSION_COOKIE_NAME, sessionToken, 60 * 60 * 12);
+      res.status(201).json({
+        ...getAdminAuthStatus(true),
+        sessionToken,
+      });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.post('/admin/login', authRateLimit, (req, res) => {
+    try {
+      const { passcode } = req.body as { passcode?: string };
+      const { sessionToken } = authenticateAdmin(passcode || '');
+      setHttpOnlyCookie(res, req, ADMIN_SESSION_COOKIE_NAME, sessionToken, 60 * 60 * 12);
+      res.json({
+        ...getAdminAuthStatus(true),
+        sessionToken,
+      });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.post('/admin/logout', (req, res) => {
+    clearHttpOnlyCookie(res, req, ADMIN_SESSION_COOKIE_NAME);
+    res.json({ loggedOut: true });
+  });
+
+  router.get('/admin/overview', requireAuthenticatedAdmin, async (_req, res) => {
+    try {
+      const overview = await getAdminOverview();
+      res.json({ overview });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.get('/admin/orders', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const result = await listAdminOrders({
+        page: req.query.page ? Number(req.query.page) : 1,
+        perPage: req.query.perPage ? Number(req.query.perPage) : 20,
+        status: typeof req.query.status === 'string' ? req.query.status : undefined,
+        search: typeof req.query.search === 'string' ? req.query.search : undefined,
+      });
+      res.json(result);
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.put('/admin/orders/:id', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const { status } = req.body as { status?: string };
+      const order = await updateAdminOrderStatus(Number(req.params.id), status || '');
+      res.json({ order });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.get('/admin/products', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const result = await listAdminProducts({
+        page: req.query.page ? Number(req.query.page) : 1,
+        perPage: req.query.perPage ? Number(req.query.perPage) : 20,
+        search: typeof req.query.search === 'string' ? req.query.search : undefined,
+        stockStatus: typeof req.query.stockStatus === 'string' ? req.query.stockStatus : undefined,
+      });
+      res.json(result);
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.put('/admin/products/:id', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const product = await updateAdminProduct(Number(req.params.id), req.body || {});
+      res.json({ product });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.get('/admin/reviews', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const status = typeof req.query.status === 'string'
+        ? (req.query.status as 'all' | 'hold' | 'approved' | 'spam')
+        : 'all';
+      const reviews = await listAdminReviews({ status });
+      res.json({ reviews });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.put('/admin/reviews/:id', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const { status } = req.body as { status?: string };
+      const review = await updateAdminReviewStatus(Number(req.params.id), status || '');
+      res.json({ review });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.get('/admin/coupons', requireAuthenticatedAdmin, async (_req, res) => {
+    try {
+      const coupons = await listAdminCoupons();
+      res.json({ coupons });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.post('/admin/coupons', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const coupon = await createAdminCoupon(req.body || {});
+      res.status(201).json({ coupon });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.delete('/admin/coupons/:id', requireAuthenticatedAdmin, async (req, res) => {
+    try {
+      const result = await deleteAdminCoupon(Number(req.params.id));
+      res.json(result);
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
+  router.post('/admin/cache/clear', requireAuthenticatedAdmin, (_req, res) => {
+    res.json(clearStorefrontCatalogCache());
+  });
+
+  // --- Multi-Currency Exchange Rates ---
+  router.get('/currency/rates', async (_req, res) => {
+    try {
+      const rates = await getExchangeRates();
+      res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=7200');
+      res.json(rates);
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
   // --- Contact & Newsletter ---
   router.post('/contact', reviewRateLimit, (req, res) => {
     const name = sanitizePlainText(req.body?.name, 100);
@@ -694,6 +873,7 @@ export function createApiRouter(): express.Router {
         'Disallow: /wishlist',
         'Disallow: /login',
         'Disallow: /register',
+        'Disallow: /admin',
         `Sitemap: ${baseUrl}/sitemap.xml`,
       ].join('\n')
     );

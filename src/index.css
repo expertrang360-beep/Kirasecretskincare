@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, serif;
@@ -19,6 +20,12 @@
     scroll-behavior: smooth;
   }
 
+  html.dark {
+    background-color: #141210;
+    color: #F3EFE9;
+    color-scheme: dark;
+  }
+
   h1, h2, h3, .font-display {
     font-family: var(--font-serif);
     text-wrap: balance;
@@ -26,6 +33,14 @@
 
   button, a, input, select, textarea {
     outline-color: #7C5C3E;
+  }
+
+  html.dark button,
+  html.dark a,
+  html.dark input,
+  html.dark select,
+  html.dark textarea {
+    outline-color: #C8A47E;
   }
 }
 

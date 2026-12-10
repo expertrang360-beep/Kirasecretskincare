@@ -1,4 +1,5 @@
 let inMemorySessionToken: string | null = null;
+let inMemoryAdminToken: string | null = null;
 let inMemoryCartToken: string | null = null;
 
 export function setInMemorySessionToken(token: string | null): void {
@@ -7,6 +8,10 @@ export function setInMemorySessionToken(token: string | null): void {
 
 export function getInMemorySessionToken(): string | null {
   return inMemorySessionToken;
+}
+
+export function setInMemoryAdminToken(token: string | null): void {
+  inMemoryAdminToken = token;
 }
 
 export function setInMemoryCartToken(token: string | null): void {
@@ -31,6 +36,9 @@ export async function apiRequest<T>(
   }
   if (inMemorySessionToken) {
     headers.Authorization = `Bearer ${inMemorySessionToken}`;
+  }
+  if (inMemoryAdminToken) {
+    headers['X-Admin-Token'] = inMemoryAdminToken;
   }
   if (inMemoryCartToken) {
     headers['X-Cart-Token'] = inMemoryCartToken;

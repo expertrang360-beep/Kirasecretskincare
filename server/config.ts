@@ -28,6 +28,9 @@ export interface AppServerConfig {
     publicKey: string;
     webhookSecret: string;
   };
+  admin: {
+    passcode: string;
+  };
 }
 
 function normalizeUrl(raw: string | undefined): string {
@@ -73,6 +76,9 @@ export function getServerConfig(): AppServerConfig {
       accountId: (process.env.NOMBA_ACCOUNT_ID || '').trim(),
       publicKey: (process.env.NOMBA_PUBLIC_KEY || '').trim(),
       webhookSecret: (process.env.NOMBA_WEBHOOK_SECRET || '').trim(),
+    },
+    admin: {
+      passcode: (process.env.ADMIN_PASSCODE || '').trim(),
     },
   };
 }

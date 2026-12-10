@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { formatMoney } from '../lib/format';
 import { SmartImage } from './SmartImage';
 
 export function CartDrawer() {
@@ -14,6 +13,8 @@ export function CartDrawer() {
     removeCoupon,
     navigate,
     showToast,
+    currency,
+    formatPrice,
   } = useStore();
 
   const [couponInput, setCouponInput] = useState('');
@@ -53,28 +54,31 @@ export function CartDrawer() {
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-[#1C1917]/40 backdrop-blur-xs"
+        className="fixed inset-0 bg-[#1C1917]/40 dark:bg-black/65 backdrop-blur-xs"
         onClick={() => setCartDrawerOpen(false)}
       />
       <aside
         role="dialog"
         aria-modal="true"
         aria-label="Shopping bag"
-        className="relative w-full max-w-md bg-[#FAF8F5] h-full flex flex-col justify-between shadow-2xl border-l border-[#E6DFD5]"
+        className="relative w-full max-w-md bg-[#FAF8F5] dark:bg-[#141210] h-full flex flex-col justify-between shadow-2xl border-l border-[#E6DFD5] dark:border-[#302923]"
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-[#E6DFD5] flex items-center justify-between">
+        <div className="px-6 py-5 border-b border-[#E6DFD5] dark:border-[#302923] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-[#1C1917]" strokeWidth={1.6} />
-            <h2 className="font-display text-2xl text-[#1C1917]">
-              Shopping Bag <span className="text-base text-[#57534E] tabular-nums">({cart.item_count})</span>
+            <ShoppingBag className="w-5 h-5 text-[#1C1917] dark:text-[#F3EFE9]" strokeWidth={1.6} />
+            <h2 className="font-display text-2xl text-[#1C1917] dark:text-[#F3EFE9]">
+              Shopping Bag{' '}
+              <span className="text-base text-[#57534E] dark:text-[#B5ABA0] tabular-nums">
+                ({cart.item_count})
+              </span>
             </h2>
           </div>
           <button
             type="button"
             onClick={() => setCartDrawerOpen(false)}
             aria-label="Close shopping bag"
-            className="p-2 text-[#57534E] hover:text-[#1C1917] rounded-md"
+            className="p-2 text-[#57534E] dark:text-[#B5ABA0] hover:text-[#1C1917] dark:hover:text-[#F3EFE9] rounded-md"
           >
             <X className="w-5 h-5" />
           </button>
@@ -84,23 +88,23 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {cart.items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
-              <p className="font-display text-2xl text-[#1C1917]">Your bag is empty</p>
-              <p className="mt-2 text-sm text-[#57534E] max-w-xs">
+              <p className="font-display text-2xl text-[#1C1917] dark:text-[#F3EFE9]">Your bag is empty</p>
+              <p className="mt-2 text-sm text-[#57534E] dark:text-[#B5ABA0] max-w-xs">
                 Explore our botanical serums, barrier creams, and gentle cleansers to begin your ritual.
               </p>
               <button
                 type="button"
                 onClick={() => goTo('/shop')}
-                className="mt-6 px-6 py-3 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] transition-colors"
+                className="mt-6 px-6 py-3 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-sm font-medium rounded-md hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5] transition-colors"
               >
                 Explore Shop
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-[#E6DFD5]">
+            <ul className="divide-y divide-[#E6DFD5] dark:divide-[#302923]">
               {cart.items.map((item) => (
                 <li key={item.key} className="py-4 flex gap-4">
-                  <div className="w-20 h-20 rounded-md overflow-hidden bg-[#F3EFE9] shrink-0">
+                  <div className="w-20 h-20 rounded-md overflow-hidden bg-[#F3EFE9] dark:bg-[#1E1A17] shrink-0">
                     <SmartImage src={item.image} alt={item.name} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -111,7 +115,7 @@ export function CartDrawer() {
                           e.preventDefault();
                           goTo(`/product/${item.slug}`);
                         }}
-                        className="text-sm font-medium text-[#1C1917] hover:text-[#7C5C3E] line-clamp-2"
+                        className="text-sm font-medium text-[#1C1917] dark:text-[#F3EFE9] hover:text-[#7C5C3E] dark:hover:text-[#C8A47E] line-clamp-2"
                       >
                         {item.name}
                       </a>
@@ -119,43 +123,43 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => updateCartQuantity(item.key, 0)}
                         aria-label={`Remove ${item.name}`}
-                        className="text-[#57534E] hover:text-[#991B1B] p-1"
+                        className="text-[#57534E] dark:text-[#B5ABA0] hover:text-[#991B1B] dark:hover:text-[#FCA5A5] p-1"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
 
                     {item.variation.length > 0 && (
-                      <p className="mt-0.5 text-xs text-[#57534E]">
+                      <p className="mt-0.5 text-xs text-[#57534E] dark:text-[#B5ABA0]">
                         {item.variation.map((v) => `${v.attribute}: ${v.value}`).join(' · ')}
                       </p>
                     )}
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center border border-[#E6DFD5] bg-white rounded-md">
+                      <div className="inline-flex items-center border border-[#E6DFD5] dark:border-[#302923] bg-white dark:bg-[#1E1A17] rounded-md">
                         <button
                           type="button"
                           onClick={() => updateCartQuantity(item.key, item.quantity - 1)}
                           aria-label="Decrease quantity"
-                          className="w-8 h-8 flex items-center justify-center text-[#1C1917] hover:bg-[#F3EFE9]"
+                          className="w-8 h-8 flex items-center justify-center text-[#1C1917] dark:text-[#F3EFE9] hover:bg-[#F3EFE9] dark:hover:bg-[#2A241F]"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="w-8 text-center text-xs font-medium tabular-nums">
+                        <span className="w-8 text-center text-xs font-medium tabular-nums text-[#1C1917] dark:text-[#F3EFE9]">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateCartQuantity(item.key, item.quantity + 1)}
                           aria-label="Increase quantity"
-                          className="w-8 h-8 flex items-center justify-center text-[#1C1917] hover:bg-[#F3EFE9]"
+                          className="w-8 h-8 flex items-center justify-center text-[#1C1917] dark:text-[#F3EFE9] hover:bg-[#F3EFE9] dark:hover:bg-[#2A241F]"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      <span className="text-sm font-semibold text-[#1C1917] tabular-nums">
-                        {formatMoney(item.line_total, cart.currency.symbol, cart.currency.code)}
+                      <span className="text-sm font-semibold text-[#1C1917] dark:text-[#F3EFE9] tabular-nums">
+                        {formatPrice(item.line_total)}
                       </span>
                     </div>
                   </div>
@@ -167,19 +171,19 @@ export function CartDrawer() {
 
         {/* Footer totals & actions */}
         {cart.items.length > 0 && (
-          <div className="px-6 py-5 border-t border-[#E6DFD5] bg-[#F3EFE9]/70 space-y-4">
+          <div className="px-6 py-5 border-t border-[#E6DFD5] dark:border-[#302923] bg-[#F3EFE9]/70 dark:bg-[#1A1613] space-y-4">
             <form onSubmit={handleApplyCoupon} className="flex gap-2">
               <input
                 type="text"
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value)}
                 placeholder="Coupon code"
-                className="flex-1 bg-white border border-[#E6DFD5] rounded-md px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:border-[#7C5C3E]"
+                className="flex-1 bg-white dark:bg-[#241F1B] border border-[#E6DFD5] dark:border-[#3A312A] rounded-md px-3 py-2 text-xs text-[#1C1917] dark:text-[#F3EFE9] focus:outline-none focus:border-[#7C5C3E] dark:focus:border-[#C8A47E]"
               />
               <button
                 type="submit"
                 disabled={couponBusy}
-                className="px-4 py-2 border border-[#1C1917] text-[#1C1917] text-xs font-medium rounded-md hover:bg-[#1C1917] hover:text-[#FAF8F5] transition-colors whitespace-nowrap"
+                className="px-4 py-2 border border-[#1C1917] dark:border-[#D6CFC5] text-[#1C1917] dark:text-[#F3EFE9] text-xs font-medium rounded-md hover:bg-[#1C1917] hover:text-[#FAF8F5] dark:hover:bg-[#FAF8F5] dark:hover:text-[#1C1917] transition-colors whitespace-nowrap"
               >
                 {couponBusy ? 'Applying...' : 'Apply'}
               </button>
@@ -190,16 +194,15 @@ export function CartDrawer() {
                 {cart.coupons.map((c) => (
                   <div
                     key={c.code}
-                    className="flex items-center justify-between text-xs text-[#7C5C3E]"
+                    className="flex items-center justify-between text-xs text-[#7C5C3E] dark:text-[#C8A47E]"
                   >
                     <span>
-                      Coupon {c.code} (-
-                      {formatMoney(c.discount_amount, cart.currency.symbol, cart.currency.code)})
+                      Coupon {c.code} (-{formatPrice(c.discount_amount)})
                     </span>
                     <button
                       type="button"
                       onClick={() => removeCoupon(c.code)}
-                      className="underline hover:text-[#1C1917]"
+                      className="underline hover:text-[#1C1917] dark:hover:text-[#F3EFE9]"
                     >
                       Remove
                     </button>
@@ -209,40 +212,45 @@ export function CartDrawer() {
             )}
 
             <div className="space-y-1.5 text-sm">
-              <div className="flex justify-between text-[#57534E]">
+              <div className="flex justify-between text-[#57534E] dark:text-[#B5ABA0]">
                 <span>Subtotal</span>
                 <span className="tabular-nums">
-                  {formatMoney(cart.totals.subtotal, cart.currency.symbol, cart.currency.code)}
+                  {formatPrice(cart.totals.subtotal)}
                 </span>
               </div>
               {Number(cart.totals.discount_total) > 0 && (
-                <div className="flex justify-between text-[#7C5C3E]">
+                <div className="flex justify-between text-[#7C5C3E] dark:text-[#C8A47E]">
                   <span>Discount</span>
                   <span className="tabular-nums">
-                    -{formatMoney(cart.totals.discount_total, cart.currency.symbol, cart.currency.code)}
+                    -{formatPrice(cart.totals.discount_total)}
                   </span>
                 </div>
               )}
-              <div className="flex justify-between font-semibold text-[#1C1917] pt-2 border-t border-[#E6DFD5]">
+              <div className="flex justify-between font-semibold text-[#1C1917] dark:text-[#F3EFE9] pt-2 border-t border-[#E6DFD5] dark:border-[#302923]">
                 <span>Estimated Total</span>
                 <span className="tabular-nums">
-                  {formatMoney(cart.totals.total, cart.currency.symbol, cart.currency.code)}
+                  {formatPrice(cart.totals.total)}
                 </span>
               </div>
+              {currency !== 'NGN' && (
+                <div className="text-[11px] text-[#7C5C3E] dark:text-[#C8A47E] bg-[#F5EFE6] dark:bg-[#2A241F] px-2.5 py-1.5 rounded text-center">
+                  Estimated in {currency}. Billed in store currency ({formatPrice(cart.totals.total, 'NGN')}).
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => goTo('/cart')}
-                className="py-3 px-4 border border-[#1C1917] text-[#1C1917] text-sm font-medium rounded-md hover:bg-white transition-colors"
+                className="py-3 px-4 border border-[#1C1917] dark:border-[#D6CFC5] text-[#1C1917] dark:text-[#F3EFE9] text-sm font-medium rounded-md hover:bg-white dark:hover:bg-[#241F1B] transition-colors"
               >
                 View Bag
               </button>
               <button
                 type="button"
                 onClick={() => goTo('/checkout')}
-                className="py-3 px-4 bg-[#1C1917] text-[#FAF8F5] text-sm font-medium rounded-md hover:bg-[#332E2A] transition-colors"
+                className="py-3 px-4 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-sm font-medium rounded-md hover:bg-[#332E2A] dark:hover:bg-[#E6DFD5] transition-colors"
               >
                 Checkout
               </button>

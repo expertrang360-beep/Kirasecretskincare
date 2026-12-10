@@ -51,6 +51,9 @@ const CheckoutPage = lazy(() =>
 const IntegrationSetupPage = lazy(() =>
   import('./pages/IntegrationSetupPage').then((m) => ({ default: m.IntegrationSetupPage }))
 );
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
 const WishlistPage = lazy(() =>
   import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage }))
 );
@@ -58,9 +61,9 @@ const WishlistPage = lazy(() =>
 function RouteLoadingFallback() {
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-4 animate-pulse">
-      <div className="h-7 w-48 bg-[#F3EFE9] rounded" />
-      <div className="h-4 w-80 bg-[#F3EFE9] rounded" />
-      <div className="h-48 w-full bg-[#F3EFE9] rounded-xl" />
+      <div className="h-7 w-48 bg-[#F3EFE9] dark:bg-[#1E1A17] rounded" />
+      <div className="h-4 w-80 bg-[#F3EFE9] dark:bg-[#1E1A17] rounded" />
+      <div className="h-48 w-full bg-[#F3EFE9] dark:bg-[#1E1A17] rounded-xl" />
     </div>
   );
 }
@@ -122,18 +125,20 @@ function StorefrontRouter() {
     pageContent = <PolicyPage type="terms" />;
   } else if (cleanPath === '/integration-setup') {
     pageContent = <IntegrationSetupPage />;
+  } else if (cleanPath === '/admin') {
+    pageContent = <AdminPage />;
   } else {
     pageContent = (
       <div className="max-w-lg mx-auto px-4 py-24 text-center space-y-4">
-        <p className="text-xs uppercase tracking-wider text-[#7C5C3E]">404</p>
-        <h1 className="font-display text-4xl text-[#1C1917]">Page Not Found</h1>
-        <p className="text-sm text-[#57534E]">
+        <p className="text-xs uppercase tracking-wider text-[#7C5C3E] dark:text-[#C8A47E]">404</p>
+        <h1 className="font-display text-4xl text-[#1C1917] dark:text-[#F3EFE9]">Page Not Found</h1>
+        <p className="text-sm text-[#57534E] dark:text-[#B5ABA0]">
           The page you requested could not be found. Browse our skincare collection instead.
         </p>
         <button
           type="button"
           onClick={() => navigate('/shop')}
-          className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] text-sm rounded-md"
+          className="px-6 py-3 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-sm rounded-md"
         >
           Explore Shop
         </button>
@@ -142,10 +147,10 @@ function StorefrontRouter() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1C1917]">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] dark:bg-[#141210] text-[#1C1917] dark:text-[#F3EFE9] transition-colors">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#1C1917] focus:text-[#FAF8F5] focus:text-xs focus:font-medium focus:rounded-md"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#1C1917] focus:text-[#FAF8F5] dark:focus:bg-[#FAF8F5] dark:focus:text-[#1C1917] focus:text-xs focus:font-medium focus:rounded-md"
       >
         Skip to main content
       </a>
@@ -160,7 +165,7 @@ function StorefrontRouter() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-[#1C1917] text-[#FAF8F5] text-xs font-medium px-4 py-3 rounded-md shadow-lg"
+          className="fixed bottom-5 right-5 z-50 bg-[#1C1917] text-[#FAF8F5] dark:bg-[#FAF8F5] dark:text-[#1C1917] text-xs font-medium px-4 py-3 rounded-md shadow-lg"
         >
           {toastMessage}
         </div>

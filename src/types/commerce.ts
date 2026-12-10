@@ -233,3 +233,57 @@ export interface IntegrationHealthStatus {
     endpoints: string[];
   };
 }
+
+export interface AdminAuthStatus {
+  authenticated: boolean;
+  needsSetup: boolean;
+  source: 'env' | 'claimed' | 'unconfigured';
+}
+
+export interface AdminCouponRecord {
+  id: number;
+  code: string;
+  discount_type: 'percent' | 'fixed_cart' | 'fixed_product';
+  amount: string;
+  description: string;
+  usage_count: number;
+  usage_limit: number | null;
+  date_expires: string | null;
+}
+
+export interface AdminOverviewMetrics {
+  mode: 'live' | 'development-fixture';
+  currencyCode: string;
+  currencySymbol: string;
+  revenueSampleTotal: number;
+  recentOrdersCount: number;
+  pendingOrdersCount: number;
+  processingOrdersCount: number;
+  completedOrdersCount: number;
+  catalogProductCount: number;
+  outOfStockCount: number;
+  pendingReviewsCount: number;
+  activeCouponsCount: number;
+  recentOrders: OrderRecord[];
+  warnings: string[];
+}
+
+export type SupportedCurrency = 'NGN' | 'USD' | 'GBP';
+
+export interface CurrencyMeta {
+  code: SupportedCurrency;
+  symbol: string;
+  name: string;
+  label: string;
+  flag: string;
+  rateFromNgn: number;
+}
+
+export interface CurrencyRatesPayload {
+  base: 'NGN';
+  rates: Record<SupportedCurrency, number>;
+  lastUpdated: string;
+  source: 'live' | 'fallback';
+}
+
+
